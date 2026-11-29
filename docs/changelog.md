@@ -5,6 +5,10 @@ nav_order: 6
 
 # Changelog
 
+## 0.9.6 - Design null-class guard
+- **Fixed:** the game crashed (access violation reading 0x110) when a saved design named a class that does not exist, as soon as the design was hovered in the build menu. MSCore now skips such an entry like a class without default object instead of crashing, and logs `NULLCLS GUARD ... n=<hits> sites <rva>:<n>` when it does. Covers the 4 places in the design code that have a skip path (found by pattern, so game updates that move code still match). Kill switch: file `Mods/MSCore/nullcls_guard_off.txt` or `MSCoreNative_nullcls_guard(false)`; caps row `nullcls_guard`.
+- Other readers of a null class without a skip path still crash; the log shows which site fired.
+
 ## 0.9.5 - Clean removal
 - **Changed:** Remove is for good. The mod's whole `Mods\<folder>` (and every other `Mods\` folder its package shipped) is deleted, settings, data files and logs included. A folder that still holds another mod's `mscore.mod` is never touched, and MSCore is never removed. The confirm box says so. Save backups under `MSCore\save-backup` are kept.
 - **Changed:** Remove is refused while another installed mod requires the mod (the message names them), and it also removes every dependency that no remaining mod needs (the confirm box lists them). One save scrub covers every mod removed.
