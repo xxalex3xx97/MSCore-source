@@ -16,7 +16,7 @@ static int g_fail = 0;
 #define CHECK(cond) do { if (!(cond)) { ++g_fail; std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while (0)
 
 // builds the fake for register reg (0..7, never 4) / ext; returns the offset of the site (the cmp) inside the function at fn
-static size_t build_fake(uint8_t* fn, uint8_t reg, bool ext, uint8_t* helper)
+static size_t build_fake(uint8_t* fn, uint8_t reg, bool ext, uint8_t* helper, bool longJe)
 {
     std::vector<uint8_t> c;
     auto put = [&](std::initializer_list<uint8_t> b) { for (uint8_t v : b) c.push_back(v); };
@@ -36,7 +36,8 @@ static size_t build_fake(uint8_t* fn, uint8_t reg, bool ext, uint8_t* helper)
     put({ rex, 0x8B, static_cast<uint8_t>(0x80 | reg), 0x10, 0x01, 0, 0 });                                         // mov rax,[reg+0x110]
     put({ 0x48, 0x85, 0xC0 });                                                                                      // test rax,rax
     const size_t popLen = ext ? 2 : 1;
-    put({ 0x74, static_cast<uint8_t>(5 + popLen + 1) });                                                            // je SKIP
+    if (longJe) { put({ 0x0F, 0x84 }); const int32_t r = static_cast<int32_t>(5 + popLen + 1); for (int i = 0; i < 4; ++i) put({ static_cast<uint8_t>((r >> (8 * i)) & 0xFF) }); }   // je SKIP (rel32)
+    else put({ 0x74, static_cast<uint8_t>(5 + popLen + 1) });                                                       // je SKIP
     put({ 0xB8, 2, 0, 0, 0 });                                                                                      // mov eax,2   (class with a default object)
     if (ext) put({ 0x41, static_cast<uint8_t>(0x58 | reg) }); else put({ static_cast<uint8_t>(0x58 | reg) });       // pop reg
     put({ 0xC3 });
@@ -56,7 +57,7 @@ int main()
     if (!mem) return 1;
     uint8_t* helper = mem + 60000;
     helper[0] = 0xC3;   // the "GetDefaultObject" call: returns at once, changes nothing
-    struct V { uint8_t reg; bool ext; const char* name; } vars[] = { { 3, false, "rbx" }, { 7, false, "rdi" }, { 5, true, "r13" }, { 6, true, "r14" } };
+    struct V { uint8_t reg; bool ext; bool longJe; const char* name; } vars[] = { { 3, false, false, "rbx" }, { 7, false, false, "rdi" }, { 5, true, false, "r13" }, { 6, true, false, "r14" }, { 3, false, true, "rbx long je" }, { 6, true, true, "r14 long je" } };
     using Fn = int (*)(void*);
     uint8_t cdoObj[0x200] = {}, noCdoObj[0x200] = {};
     uint64_t dummyCdo = 1;
@@ -66,7 +67,7 @@ int main()
     {
         uint8_t* fn = mem + 4096 * (1 + k);                 // fake function
         uint8_t* stubMem = mem + 4096 * (1 + k) + 2048;     // its stub
-        const size_t site = build_fake(fn, v.reg, v.ext, helper);
+        const size_t site = build_fake(fn, v.reg, v.ext, helper, v.longJe);
         const Fn f = reinterpret_cast<Fn>(fn);
         // original behaviour (no null case is run unpatched: it would fault like the game)
         CHECK(f(cdoObj) == 2);
@@ -75,7 +76,7 @@ int main()
         NcSite s;
         CHECK(nc_parse_site(fn, 4096, site, reinterpret_cast<uint64_t>(fn + site), s));
         CHECK(s.reg == v.reg && s.ext == v.ext && s.call == reinterpret_cast<uint64_t>(helper));
-        CHECK(s.skip == reinterpret_cast<uint64_t>(fn + site + 30 + 5 + (v.ext ? 2 : 1) + 1));   // the je target: the SKIP block
+        CHECK(s.skip == reinterpret_cast<uint64_t>(fn + site + 30 + 5 + (v.ext ? 2 : 1) + 1 + (v.longJe ? 4 : 0)));   // the je target: the SKIP block
         // broken shapes are rejected
         { uint8_t save = fn[site - 1]; fn[site - 1] = 0x90; NcSite t; CHECK(!nc_parse_site(fn, 4096, site, reinterpret_cast<uint64_t>(fn + site), t)); fn[site - 1] = save; }
         { uint8_t save = fn[site + 8]; fn[site + 8] = 0xEB; NcSite t; CHECK(!nc_parse_site(fn, 4096, site, reinterpret_cast<uint64_t>(fn + site), t)); fn[site + 8] = save; }

@@ -37,10 +37,10 @@ namespace
     };
 
     // WHAT: true when txt[off..] is a full site (shape above). txt = start of the scanned bytes (n long), va = address of txt[off]. Reads only
-    //       txt[off-3 .. off+30), checked against n.
+    //       txt[off-3 .. off+34), checked against n.
     [[maybe_unused]] bool nc_parse_site(const uint8_t* txt, size_t n, size_t off, uint64_t va, NcSite& s)
     {
-        if (off < 3 || off + 32 > n) return false;
+        if (off < 3 || off + 34 > n) return false;
         const uint8_t* b = txt + off;
         const uint8_t rex = b[0];
         if (rex != 0x48 && rex != 0x49) return false;
@@ -48,7 +48,7 @@ namespace
         if (b[3] != 0x10 || b[4] != 0x01 || b[5] != 0 || b[6] != 0 || b[7] != 0) return false;        // disp32 0x110, imm8 0
         const uint8_t reg = b[2] & 7;
         if (reg == 4) return false;                                                                     // rsp/r12 need a SIB byte
-        if (b[8] != 0x75) return false;                                                                 // jne rel8
+        if (b[8] != 0x75 || b[9] != 0x08) return false;                                                // jne rel8 -> the `mov rax,[reg+0x110]` at +18
         if (b[10] != rex || b[11] != 0x8B || b[12] != (0xC8 | reg)) return false;                      // mov rcx,reg
         if (b[13] != 0xE8) return false;                                                                // call rel32
         if (b[18] != rex || b[19] != 0x8B || b[20] != (0x80 | reg)) return false;                      // mov rax,[reg+0x110]

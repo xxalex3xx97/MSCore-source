@@ -46,8 +46,8 @@ function M.disable(why)
     return false
 end
 
--- logs when the guard skipped a null class: the first hit of every site, then at total counts 2,4,8,... (always the real counts)
-local last, nextLog, seen = 0, 2, {}
+-- logs when the guard skipped a null class: the first hit of every site, then whenever the total reaches 1,2,4,8,... (always the real counts)
+local last, nextLog, seen = 0, 1, {}
 local function poll()
     local s = M.status()
     local n = s and tonumber(s:match("blocked=(%d+)"))
@@ -59,7 +59,7 @@ local function poll()
         if not seen[site] then seen[site] = true; fresh = true end
     end
     if fresh or n >= nextLog then
-        nextLog = math.max(nextLog * 2, n + 1)
+        nextLog = n * 2
         print("[MSCore] NULLCLS GUARD a design has a class that does not exist (n=" .. n .. " sites " .. by ..
               "): skipped it instead of crashing. Fix or delete the design in Saved/SaveGames/Designs\n")
     end

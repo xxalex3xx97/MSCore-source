@@ -167,7 +167,13 @@ namespace
             g_nc.mem = ref_alloc_near(reinterpret_cast<uint8_t*>(sites[0].va));
             if (!g_nc.mem) return nc_fail("no executable memory near the module");
         }
-        else if (g_nc.sites.size() != sites.size()) return nc_fail("site list changed since the last install");
+        else
+        {
+            // the old stub page is reused as is: it only fits the same sites (addresses and skip targets) in the same order
+            bool same = g_nc.sites.size() == sites.size();
+            for (size_t i = 0; same && i < sites.size(); ++i) same = g_nc.sites[i].va == sites[i].va && g_nc.sites[i].skip == sites[i].skip && g_nc.sites[i].reg == sites[i].reg && g_nc.sites[i].ext == sites[i].ext;
+            if (!same) return nc_fail("site list changed since the last install");
+        }
         std::vector<uint8_t*> target;
         std::vector<std::array<uint8_t, NC_SITE_LEN>> jmp8;
         for (size_t i = 0; i < sites.size(); ++i)
@@ -197,7 +203,11 @@ namespace
         for (size_t i = 0; i < sites.size(); ++i)
             if (nc_swap(target[i], sites[i].orig, jmp8[i].data())) ++done;
             else msc_log(widen("COMPAT nullcls_guard site 0x" + std::to_string(sites[i].va - g_nc.base) + " not patched (bytes changed or write faulted)"));
-        if (done == 0) return nc_fail("no site could be patched");
+        if (done == 0)
+        {
+            if (fresh) { VirtualFree(g_nc.mem, 0, MEM_RELEASE); g_nc.mem = nullptr; g_nc.sites.clear(); g_nc.target.clear(); g_nc.jmp8.clear(); }
+            return nc_fail("no site could be patched");
+        }
         g_nc.patched = true;
         char s[96];
         snprintf(s, sizeof s, "on sites=%zu/%zu call=0x%llx", done, sites.size(), static_cast<unsigned long long>(best - g_nc.base));
