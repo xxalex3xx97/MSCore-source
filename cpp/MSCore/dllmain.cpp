@@ -58,6 +58,7 @@ using namespace RC::Unreal;
 #include "msc_dockfilter.hpp"
 #include "msc_refund.hpp"
 #include "msc_designer.hpp"
+#include "msc_nullcls.hpp"
 #include "msc_loader.hpp"
 #include "msc_dockkind.hpp"
 
@@ -1270,6 +1271,8 @@ namespace
         std::error_code ec;
         static bool dgOnce = false;   // designer guard: decided once per process (the kill-switch file is read once)
         if (!dgOnce) { dgOnce = true; if (!mscl::fs::exists(dir / L"designer_guard_off.txt", ec)) dg_install(); }
+        static bool ncOnce = false;   // null-class guard: same, own kill-switch file
+        if (!ncOnce) { ncOnce = true; if (!mscl::fs::exists(dir / L"nullcls_guard_off.txt", ec)) nc_install(); }
         if (mscl::fs::exists(dir / L"weapons_probe.txt", ec)) g_weapons_probe.store(true);
         if (mscl::fs::exists(dir / L"debug_probes.txt", ec)) g_probe_log.store(true);
         if (mscl::fs::exists(dir / L"combat_on.txt", ec)) g_combat_on.store(true);
@@ -1300,6 +1303,24 @@ namespace
     int lua_designer_guard_status(const LuaMadeSimple::Lua& lua)
     {
         lua.set_string(g_dg.status + " blocked=" + std::to_string(dg_count()));
+        return 1;
+    }
+
+    // Lua: nullcls_guard(bool) -> status string. true installs the design null-class guard (done at start unless nullcls_guard_off.txt exists),
+    // false restores the original bytes at every site (kill switch). nullcls_guard_status() -> "<status> blocked=<n> by=<rva>:<n>,...".
+    int lua_nullcls_guard(const LuaMadeSimple::Lua& lua)
+    {
+        try
+        {
+            if (lua_toboolean(lua.get_lua_state(), 1) != 0) nc_install(); else nc_uninstall("lua kill switch");
+        }
+        catch (...) { module_disable(STR("nullcls_guard"), STR("exception")); }
+        lua.set_string(nc_status_line());
+        return 1;
+    }
+    int lua_nullcls_guard_status(const LuaMadeSimple::Lua& lua)
+    {
+        lua.set_string(nc_status_line());
         return 1;
     }
 
@@ -1454,6 +1475,8 @@ static void register_globals(LuaMadeSimple::Lua& lua, const std::wstring& mod_na
     lua.register_function("MSCoreNative_redirect_stats", lua_redirect_stats);
     lua.register_function("MSCoreNative_designer_guard", lua_designer_guard);
     lua.register_function("MSCoreNative_designer_guard_status", lua_designer_guard_status);
+    lua.register_function("MSCoreNative_nullcls_guard", lua_nullcls_guard);
+    lua.register_function("MSCoreNative_nullcls_guard_status", lua_nullcls_guard_status);
     Output::send<LogLevel::Normal>(STR("[MSCore] Lua globals registered for mod {}\n"), mod_name);
 }
 
@@ -1463,7 +1486,7 @@ public:
     MSCoreMod() : CppUserModBase()
     {
         ModName = STR("MSCore");
-        ModVersion = STR("0.9.5");
+        ModVersion = STR("0.9.6");
         ModDescription = STR("MSCore native helpers for Main Sequence mods");
         ModAuthors = STR("local");
         Output::send<LogLevel::Normal>(STR("[MSCore] native DLL loaded\n"));
@@ -1475,6 +1498,7 @@ public:
         g_loader_stop = true;   // detached worker checks this between network steps
         try { ref_uninstall(); } catch (...) {}
         try { dg_restore_bytes(); } catch (...) {}
+        try { nc_restore_bytes(); } catch (...) {}
         try { rr_listener_release(); } catch (...) {}
         try { chunk_hold_release_all(); }
         catch (...) { msc_log(STR("chunk_hold_release_all failed at unload")); }
