@@ -202,9 +202,9 @@ Call from the game thread (`MSCore_ship_mining_caps` reads game objects). `MSCor
 | `MSCore_ship_mining_caps` | `void* ship` | `int` bitmask: `1` MiningLaser present, `2` ItemScooper present, `0` readable with no mining weapon, `-1` unknown, `-2` ships module off, `-1` also on exception | Reads `DMSPlayerShipObject.Weapons` and matches each weapon's class name (`MiningLaser`, `ItemScooper`). `-1` unknown: ship null or dead, array unreadable, count outside 0..100000, or a native fault (logged once). An empty readable array is `0`, not `-1`. Kill switch: `module_disable("ships")`. Source `cpp\MSCore\msc_weapons.hpp`. Native API 15. |
 | `MSCore_presence_step` | `int bad_n, int listed, int read, int* bad_out` | `int` listed flag `1` / `0` | Debounce for "still in the list". `read`: `1` present, `0` absent, any other value (`-1` unknown) = unknown. `read 1`: bad = 0, listed. Unknown: bad unchanged, keeps `listed`. `read 0`: bad = min(bad_n + 1, 3); a never-listed ship is rejected at once, a listed one is dropped on the 3rd consecutive absent read. `bad_out` may be `NULL`. Source `cpp\MSCore\msc_presence.hpp`. Native API 15. |
 
-## API 18: combat (off by default)
+## API 18: combat (on by default)
 
-The combat module is OFF until the file `Mods\MSCore\combat_on.txt` exists (read at start). While off every export returns `-2` (`MSCore_ship_fire` returns `0`, err `combat off`). Game names (`EnemyShipObject`, `Health`, `ShipFiringInput`) are UNVERIFIED (static RE only); the selfcheck `world.combat` probes them. Source `cpp\MSCore\msc_combat.hpp`, pure logic `msc_combat_logic.hpp`. Kill switch: `module_disable("combat")`. Optional marker `combat_fire_console.txt` sends the fire command to the pilot console instead of the ship.
+The combat module is ON by default. It is OFF only while the file `Mods\MSCore\combat_off.txt` exists (read at start). While off every export returns `-2` (`MSCore_ship_fire` returns `0`, err `combat off`). Game names (`EnemyShipObject`, `Health`, `ShipFiringInput`) are UNVERIFIED (static RE only); the selfcheck `world.combat` probes them. Source `cpp\MSCore\msc_combat.hpp`, pure logic `msc_combat_logic.hpp`. Kill switch: `module_disable("combat")`. Optional marker `combat_fire_console.txt` sends the fire command to the pilot console instead of the ship.
 
 | Export | Args | Returns | Notes |
 |---|---|---|---|

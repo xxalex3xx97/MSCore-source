@@ -5,6 +5,11 @@ nav_order: 6
 
 # Changelog
 
+## 0.9.7 - Combat and refund redirect on by default
+- **Changed:** the combat module (API 18+) is now on by default. Opt out with an empty `Mods\MSCore\combat_off.txt`. API 18 calls return `-2` when it is disabled (by that file or by `module_disable`).
+- **Changed:** the refund redirect is now on by default. Opt out with `Mods\MSCore\refund_redirect_off.txt`.
+- `refund_redirect_on.txt` is no longer read (redirect is on by default).
+
 ## 0.9.6 - Design null-class guard
 - **Fixed:** the game crashed (access violation reading 0x110) when a saved design named a class that does not exist, as soon as the design was hovered in the build menu. MSCore now skips such an entry like a class without default object instead of crashing, and logs `NULLCLS GUARD ... n=<hits> sites <rva>:<n>` when it does. Covers the 4 places in the design code that have a skip path (found by pattern, so game updates that move code still match). Kill switch: file `Mods/MSCore/nullcls_guard_off.txt` or `MSCoreNative_nullcls_guard(false)`; caps row `nullcls_guard`.
 - Other readers of a null class without a skip path still crash; the log shows which site fired.

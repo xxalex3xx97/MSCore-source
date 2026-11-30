@@ -1,9 +1,9 @@
 // FILE: cpp/MSCore/msc_combat.hpp
-// WHAT: combat module (OFF by default): enemies_near (enemy ships around a ship, metres) and ship_fire (ShipFiringInput on change only).
+// WHAT: combat module (ON by default, off when Mods\MSCore\combat_off.txt exists): enemies_near (enemy ships around a ship, metres) and ship_fire (ShipFiringInput on change only).
 //       ship_weapon_range is a stub. Pure maths lives in msc_combat_logic.hpp.
 // WHY: mods ask "who is near / fire on or off" by logical name; the game names (EnemyShipObject, Health, ShipFiringInput) live only here.
 // READ: enemy snapshot (FindAllOf EnemyShipObject) refreshed at most every kCmbCacheMs; sys, chunk and Location read like for ships.
-// SAFETY: off until Mods\MSCore\combat_on.txt exists (g_combat_on). Every raw access under seh_run; a fault turns module 'combat' off.
+// SAFETY: off when Mods\MSCore\combat_off.txt exists (g_combat_off). Every raw access under seh_run; a fault turns module 'combat' off.
 //         Fail closed: no factory / no class -> ship_fire returns false. Fire is sent on change only (g_fire_last). No NewObject fallback.
 //         Marker combat_fire_console.txt sends the fire command to the pilot console instead of the ship.
 // CAPS: module 'combat' (combat_resolve in the caps_once block of dllmain.cpp). Kill switch: module_disable("combat").
@@ -31,7 +31,7 @@ namespace
 {
     constexpr ULONGLONG kCmbCacheMs = 500;   // enemy snapshot max age
 
-    std::atomic<bool> g_combat_on{false};       // marker Mods\MSCore\combat_on.txt (default OFF)
+    std::atomic<bool> g_combat_off{false};      // marker Mods\MSCore\combat_off.txt (default ON)
     std::atomic<bool> g_fire_console{false};    // marker Mods\MSCore\combat_fire_console.txt
     std::map<int, int> g_fire_last;             // ship id -> last fire command sent (0 off, 1 on)
     std::mutex g_fire_mx;
@@ -49,7 +49,7 @@ namespace
     std::mutex g_enemy_mx;
 
     void combat_resolve() { static bool done = false; if (done) return; done = true; caps_add("combat", true, ""); }
-    bool combat_enabled() { return g_combat_on.load() && module_ok(STR("combat")); }
+    bool combat_enabled() { return !g_combat_off.load() && module_ok(STR("combat")); }
 
     std::string cmb_ascii(const std::wstring& s) { return std::string(s.begin(), s.end()); }
 

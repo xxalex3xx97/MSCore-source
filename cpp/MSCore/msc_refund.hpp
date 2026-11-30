@@ -22,9 +22,9 @@
 // Co-op (future work): decision uses sim state only (frame, container class, ids). The game is lockstep: a client without the hook would put
 //         refund/charge in different inventories => desync. Client_ValidateDeterminism behaviour is unknown. Needs every player on the same MSCore
 //         version with the redirect on. Fail closed on ambiguity. The pak with BP_BPUnitStoreObj_01_C is mandatory. Designer/teardown paths are untested.
-// SWITCHES: redirect is OFF at MSCore start. It turns ON at start only with file Mods\MSCore\refund_redirect_on.txt (and no
-//         refund_redirect_off.txt) when validation passes. Blueprint Unit calls MSCoreNative_redirect_enable(true) around its own builds and
-//         (false) after. Lua MSCoreNative_redirect_enable(false) turns it off. refund_redirect_off.txt is not checked at runtime. Probe logging: file Mods\MSCore\refund_probe.txt or MSCoreNative_refund_enable(true).
+// SWITCHES: redirect is ON at MSCore start (default) unless file Mods\MSCore\refund_redirect_off.txt exists, when validation passes.
+//         Blueprint Unit calls MSCoreNative_redirect_enable(true) around its own builds and (false) after. Lua MSCoreNative_redirect_enable(false) turns it off.
+//         refund_redirect_off.txt is read once at start only. Probe logging: file Mods\MSCore\refund_probe.txt or MSCoreNative_refund_enable(true).
 // LOG LINES (also in a 200 line ring buffer, Lua MSCoreNative_refund_log()):
 //   REDIRECT refund machine=<id> unit_inv=<id> mode=<group|fallback> n=<count>      (first 20, then every 25th; leftover is not cheaply readable)
 //   REDIRECT charge site=<0..3> station=<id> unit_inv=<id> n=<count>                (same rate limit)
@@ -86,7 +86,7 @@ namespace
         uint64_t group_vt = 0;              // vtable of the first group made by the game's own constructor (0 = not learned yet)
         bool redirect = false;              // redirect switch (default on at start)
         bool lua_armed = false;             // redirect was turned on from Lua (expires unless renewed); the opt-in file never sets it
-        bool opt_in = false;                // startup file opt-in turned redirect on; Lua enable(true) does not arm expiry while set
+        bool opt_in = false;                // set when the redirect is on from startup, so Lua enable(true) never arms the auto-off
         ULONGLONG armed_ms = 0;             // GetTickCount64 of the last Lua enable(true) (renewal)
         ULONGLONG last_event_ms = 0;        // GetTickCount64 of the last actually redirected refund or charge
         bool draining = false;              // Lua enable(false) while armed: stays on until idle (ref_expired)
