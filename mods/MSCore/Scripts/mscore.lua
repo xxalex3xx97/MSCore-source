@@ -1,7 +1,7 @@
 -- MSCore: shared helpers for Main Sequence UE4SS Lua mods. API v3. Read-only unless a command function is called.
 -- Each UE4SS mod has its own Lua state: a consumer require()s its own copy of this file.
--- api = Lua module API (MSCore.require / MSCore.api). Separate counter from the native ABI (MSCore_api() in dllmain.cpp, now 28: 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy; 21 = MSCore_ship_threat; 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick; 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion; 25 = MSCore_ship_guns, MSCore_sim_rate; 26 = MSCore_enemy_stations; 27 = MSCore_floaters).
-local MSCore = { api = 3, version = "0.9.2", verified_build = 149329408 }
+-- api = Lua module API (MSCore.require / MSCore.api). Separate counter from the native ABI (MSCore_api() in dllmain.cpp, now 29: 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy; 21 = MSCore_ship_threat; 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick; 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion; 25 = MSCore_ship_guns, MSCore_sim_rate; 26 = MSCore_enemy_stations; 27 = MSCore_floaters; 28 = MSCore_chunk_stats; 29 = MSCore_station_zones).
+local MSCore = { api = 3, version = "0.9.7", verified_build = 149329408 }
 -- C++ part (Mods/MSCore/dlls/main.dll) registers MSCoreNative_* globals before this file runs; nil if the DLL is not installed
 -- wrapper: calls the MSCoreNative_* global at call time; nil when the DLL does not provide it
 local function nat(name) return function(...) local f = _G[name] if f then return f(...) end return nil end end
@@ -1023,6 +1023,7 @@ load_optional("mscore_wbp", function(mod, M) mod.install(M) end)
 load_optional("mscore_fleets", function(mod, M) mod.install(M) end)
 load_optional("mscore_blocks", function(mod, M) mod.install(M) end)
 load_optional("mscore_designer", function(mod, M) mod.install(M) end)
+load_optional("mscore_nullcls", function(mod, M) mod.install(M) end)
 
 ---------------------------------------------------------------- hook (never throws)
 -- hook(logical_name, fn_path, callback [, post_callback]) -> true | false. A failed RegisterHook logs one COMPAT line
@@ -1049,6 +1050,7 @@ function MSCore.caps()
     t.hologram = (MSCore.wbp and MSCore.wbp.hologram_caps) and MSCore.wbp.hologram_caps() or "off:missing"
     t.items_icon = (MSCore.wbp and MSCore.wbp.items_caps) and MSCore.wbp.items_caps() or "off:missing"
     t.designer_guard = MSCore.designer and MSCore.designer.caps() or "off:missing"
+    t.nullcls_guard = MSCore.nullcls and MSCore.nullcls.caps() or "off:missing"
     t.fleets = MSCore.fleets and MSCore.fleets.caps() or "off:missing"
     t.fleets_write = MSCore.fleets and MSCore.fleets.write_caps() or "off:missing"
     t.rocks = rocksOff and ("off:" .. rocksOff) or nativeCap("rocks")
@@ -1066,6 +1068,7 @@ function MSCore.module_disable(name, why)
         return true
     end
     if name == "designer_guard" and MSCore.designer then pcall(MSCore.designer.disable, why or "disabled") return true end
+    if name == "nullcls_guard" and MSCore.nullcls then pcall(MSCore.nullcls.disable, why or "disabled") return true end
     if name == "rockreg" then   -- native rock registry kill switch (API 16): every MSCore_rockreg_* export then returns -2
         local nd = rawget(_G, "MSCoreNative_module_disable")
         if type(nd) == "function" then pcall(nd, "rockreg") end

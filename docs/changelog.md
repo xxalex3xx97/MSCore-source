@@ -5,6 +5,26 @@ nav_order: 6
 
 # Changelog
 
+## 0.9.7 - Combat and refund redirect on by default
+- **Changed:** the combat module (API 18+) is now on by default. Opt out with an empty `Mods\MSCore\combat_off.txt`. API 18 calls return `-2` when it is disabled (by that file or by `module_disable`).
+- **Changed:** the refund redirect is now on by default. Opt out with `Mods\MSCore\refund_redirect_off.txt`.
+
+## 0.9.6 - Design null-class guard
+- **Fixed:** the game crashed (access violation reading 0x110) when a saved design named a class that does not exist, as soon as the design was hovered in the build menu. MSCore now skips such an entry like a class without default object instead of crashing, and logs `NULLCLS GUARD ... n=<hits> sites <rva>:<n>` when it does. Covers the 4 places in the design code that have a skip path (found by pattern, so game updates that move code still match). Kill switch: file `Mods/MSCore/nullcls_guard_off.txt` or `MSCoreNative_nullcls_guard(false)`; caps row `nullcls_guard`.
+- Other readers of a null class without a skip path still crash; the log shows which site fired.
+
+## 0.9.5 - Clean removal
+- **Changed:** Remove is for good. The mod's whole `Mods\<folder>` (and every other `Mods\` folder its package shipped) is deleted, settings, data files and logs included. A folder that still holds another mod's `mscore.mod` is never touched, and MSCore is never removed. The confirm box says so. Save backups under `MSCore\save-backup` are kept.
+- **Changed:** Remove is refused while another installed mod requires the mod (the message names them), and it also removes every dependency that no remaining mod needs (the confirm box lists them). One save scrub covers every mod removed.
+
+## 0.9.4 - Station zones (API 29)
+- **New:** stshield module, on unless `Mods\MSCore\stshield_off.txt` exists: C export `MSCore_station_zones` (player stations only, `MsStationZone` 48 B: id, sys, pos[3] absolute metres, extent_m, range_m). extent_m and range_m are -1 (the bubble radius is fixed by the calling mod). A station without a readable Location gets no row. Native API 28 -> 29, kill switch module_disable("stshield"), selfcheck ships.stshield.
+
+## 0.9.3 - Rock registry fix
+- **Fixed:** the rock registry world could fail to load in sessions that start while piloting a ship (a stale menu controller was kept), so rock-dependent features stayed idle. It now looks the controller up again until it has a live player. Not yet run in game.
+- **Fixed:** the manager's self-update is also handed back when an install or remove finishes, not only after the startup check.
+- **Added:** the log now reports why the rock registry world is not loading (at most every 10 s).
+
 ## 0.9.2 - Manager auto-update fix
 - **Fixed:** the manager's startup self-update was silently dropped whenever it arrived while the startup mod check was still running (nearly always), so the manager never updated itself on its own. It now waits for the check to finish and then updates.
 
@@ -15,12 +35,6 @@ nav_order: 6
 - **Changed:** MSCore and the manager now target UE4SS 4.0.0. The release ships `ue4ss-4.0.0.zip`; the manager installs it.
 - **New:** `min_ue4ss` gate: the manager and the loader refuse to run on an older UE4SS, with a message that says which version is needed.
 - **Changed:** build and release scripts default to the v4 tree (guarded). `scripts/setup-ue4ss-v4.ps1` builds it.
-
-## Unreleased - refund redirect on by default
-- **Changed:** Refund redirect now ON by default; opt out with `Mods\MSCore\refund_redirect_off.txt`.
-
-## Unreleased - combat on by default (API 18)
-- **Changed:** Combat module (API 18+) is now ON by default. Opt out with an empty `Mods\MSCore\combat_off.txt`. `-2` means disabled by that file or `module_disable`.
 
 ## Unreleased - chunk stats (API 28)
 - **New:** C export `MSCore_chunk_stats(int* chunks, int* owners)`: distinct held chunks and owners with a cube. Container sizes only, no game reads. Native API 27 -> 28.
