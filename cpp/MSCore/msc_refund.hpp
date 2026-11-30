@@ -22,9 +22,9 @@
 // Co-op (future work): decision uses sim state only (frame, container class, ids). The game is lockstep: a client without the hook would put
 //         refund/charge in different inventories => desync. Client_ValidateDeterminism behaviour is unknown. Needs every player on the same MSCore
 //         version with the redirect on. Fail closed on ambiguity. The pak with BP_BPUnitStoreObj_01_C is mandatory. Designer/teardown paths are untested.
-// SWITCHES: redirect is OFF at MSCore start. It turns ON at start only with file Mods\MSCore\refund_redirect_on.txt (and no
-//         refund_redirect_off.txt) when validation passes. Blueprint Unit calls MSCoreNative_redirect_enable(true) around its own builds and
-//         (false) after. Lua MSCoreNative_redirect_enable(false) turns it off. refund_redirect_off.txt is not checked at runtime. Probe logging: file Mods\MSCore\refund_probe.txt or MSCoreNative_refund_enable(true).
+// SWITCHES: redirect is ON at MSCore start (default) unless file Mods\MSCore\refund_redirect_off.txt exists, when validation passes.
+//         Blueprint Unit calls MSCoreNative_redirect_enable(true) around its own builds and (false) after. Lua MSCoreNative_redirect_enable(false) turns it off.
+//         refund_redirect_off.txt is read once at start only. Probe logging: file Mods\MSCore\refund_probe.txt or MSCoreNative_refund_enable(true).
 // LOG LINES (also in a 200 line ring buffer, Lua MSCoreNative_refund_log()):
 //   REDIRECT refund machine=<id> unit_inv=<id> mode=<group|fallback> n=<count>      (first 20, then every 25th; leftover is not cheaply readable)
 //   REDIRECT charge site=<0..3> station=<id> unit_inv=<id> n=<count>                (same rate limit)

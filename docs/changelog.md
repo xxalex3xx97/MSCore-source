@@ -16,6 +16,9 @@ nav_order: 6
 - **New:** `min_ue4ss` gate: the manager and the loader refuse to run on an older UE4SS, with a message that says which version is needed.
 - **Changed:** build and release scripts default to the v4 tree (guarded). `scripts/setup-ue4ss-v4.ps1` builds it.
 
+## Unreleased - refund redirect on by default
+- **Changed:** Refund redirect now ON by default; opt out with `Mods\MSCore\refund_redirect_off.txt`.
+
 ## Unreleased - combat on by default (API 18)
 - **Changed:** Combat module (API 18+) is now ON by default. Opt out with an empty `Mods\MSCore\combat_off.txt`. `-2` means disabled by that file or `module_disable`.
 

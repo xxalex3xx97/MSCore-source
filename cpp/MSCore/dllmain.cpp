@@ -1246,9 +1246,9 @@ namespace
         return 1;
     }
 
-    // WHAT: at MSCore Lua start (once): redirect ON only when Mods\MSCore\refund_redirect_on.txt exists (opt-in, old always-on behaviour) and
-    //       refund_redirect_off.txt does not; probe log ON when refund_probe.txt exists. The DLL sits in Mods\MSCore\dlls.
-    // WHY: 0.7.5-0.8.0 turned the redirect on at start, so manual deconstruction refunds went into the Blueprint Unit instead of the player.
+    // WHAT: at MSCore Lua start (once): redirect ON unless Mods\MSCore\refund_redirect_off.txt exists (default on, opt-out file); probe log ON when
+    //       refund_probe.txt exists. The DLL sits in Mods\MSCore\dlls.
+    // WHY: default-on keeps the always-on refund redirect of 0.7.5-0.8.0 (it was briefly opt-in in 0.8.1+); Blueprint Unit and Lua still switch it.
     void refund_file_switch()
     {
         HMODULE hm = nullptr;
@@ -1272,7 +1272,7 @@ namespace
         if (mscl::fs::exists(dir / L"strafe_probe_on.txt", ec)) g_cap_on.store(true);
         if (mscl::fs::exists(dir / L"combat_fire_console.txt", ec)) g_fire_console.store(true);
         if (mscl::fs::exists(dir / L"refund_probe.txt", ec)) ref_set(true);
-        if (mscl::fs::exists(dir / L"refund_redirect_on.txt", ec) && !mscl::fs::exists(dir / L"refund_redirect_off.txt", ec)) { ref_set_redirect(true); g_ref.opt_in = true; }
+        if (!mscl::fs::exists(dir / L"refund_redirect_off.txt", ec)) { ref_set_redirect(true); g_ref.opt_in = true; }
     }
 
     // Lua: designer_guard(bool) -> status string. true installs the Designer IsBlockAvailable null guard (done at start unless
