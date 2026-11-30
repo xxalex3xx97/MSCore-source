@@ -86,7 +86,7 @@ namespace
         uint64_t group_vt = 0;              // vtable of the first group made by the game's own constructor (0 = not learned yet)
         bool redirect = false;              // redirect switch (default on at start)
         bool lua_armed = false;             // redirect was turned on from Lua (expires unless renewed); the opt-in file never sets it
-        bool opt_in = false;                // startup file opt-in turned redirect on; Lua enable(true) does not arm expiry while set
+        bool opt_in = false;                // set when the redirect is on from startup, so Lua enable(true) never arms the auto-off
         ULONGLONG armed_ms = 0;             // GetTickCount64 of the last Lua enable(true) (renewal)
         ULONGLONG last_event_ms = 0;        // GetTickCount64 of the last actually redirected refund or charge
         bool draining = false;              // Lua enable(false) while armed: stays on until idle (ref_expired)
