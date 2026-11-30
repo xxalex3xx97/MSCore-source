@@ -204,7 +204,7 @@ Call from the game thread (`MSCore_ship_mining_caps` reads game objects). `MSCor
 
 ## API 18: combat (off by default)
 
-The combat module is OFF until the file `Mods\MSCore\combat_on.txt` exists (read at start). While off every export returns `-2` (`MSCore_ship_fire` returns `0`, err `combat off`). Game names (`EnemyShipObject`, `Health`, `ShipFiringInput`) are UNVERIFIED (static RE only); the selfcheck `world.combat` probes them. Source `cpp\MSCore\msc_combat.hpp`, pure logic `msc_combat_logic.hpp`. Kill switch: `module_disable("combat")`. Optional marker `combat_fire_console.txt` sends the fire command to the pilot console instead of the ship.
+The combat module is ON by default. It is OFF only while the file `Mods\MSCore\combat_off.txt` exists (read at start). While off every export returns `-2` (`MSCore_ship_fire` returns `0`, err `combat off`). Game names (`EnemyShipObject`, `Health`, `ShipFiringInput`) are UNVERIFIED (static RE only); the selfcheck `world.combat` probes them. Source `cpp\MSCore\msc_combat.hpp`, pure logic `msc_combat_logic.hpp`. Kill switch: `module_disable("combat")`. Optional marker `combat_fire_console.txt` sends the fire command to the pilot console instead of the ship.
 
 | Export | Args | Returns | Notes |
 |---|---|---|---|

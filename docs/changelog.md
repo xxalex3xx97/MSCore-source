@@ -16,6 +16,9 @@ nav_order: 6
 - **New:** `min_ue4ss` gate: the manager and the loader refuse to run on an older UE4SS, with a message that says which version is needed.
 - **Changed:** build and release scripts default to the v4 tree (guarded). `scripts/setup-ue4ss-v4.ps1` builds it.
 
+## Unreleased - combat on by default (API 18)
+- **Changed:** Combat module (API 18+) is now ON by default. Opt out with an empty `Mods\MSCore\combat_off.txt`. `-2` means disabled by that file or `module_disable`.
+
 ## Unreleased - chunk stats (API 28)
 - **New:** C export `MSCore_chunk_stats(int* chunks, int* owners)`: distinct held chunks and owners with a cube. Container sizes only, no game reads. Native API 27 -> 28.
 - **Changed:** chunk hold cap removed (`CH_MAX_CHUNKS` 1,000,000; real limit = chunks the game can load).
