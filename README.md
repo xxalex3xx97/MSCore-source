@@ -206,4 +206,4 @@ PowerShell example: `$env:MS_UE4SS_ROOT = 'D:\src\RE-UE4SS'`.
 
 ## License
 
-MIT. See `LICENSE`.
+PolyForm Noncommercial 1.0.0 (no commercial use). See `LICENSE`.
