@@ -5,6 +5,9 @@ nav_order: 6
 
 # Changelog
 
+## 0.9.8 - Verified on game build 149347840
+- **Changed:** verified game build is now 149347840 (game update). No code change.
+
 ## 0.9.7 - Combat and refund redirect on by default
 - **Changed:** the combat module (API 18+) is now on by default. Opt out with an empty `Mods\MSCore\combat_off.txt`. API 18 calls return `-2` when it is disabled (by that file or by `module_disable`).
 - **Changed:** the refund redirect is now on by default. Opt out with `Mods\MSCore\refund_redirect_off.txt`.

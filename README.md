@@ -71,7 +71,7 @@ Start the game, load a world, wait about 8 s, then open `Mods\MSCore\selfcheck.l
 MSCore 0.8.15 api 3 selfcheck 2026-11-21 20:15:03
 core.api                 OK       api=3 v0.8.15
 safe.live player         SKIP     no player
-exe size                 OK       size=149329408
+exe size                 OK       size=149347840
 SUMMARY ok=40 broken=0 changed=0 skip=2
 ```
 
