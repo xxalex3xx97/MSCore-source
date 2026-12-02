@@ -1,5 +1,7 @@
 # MSCore
 
+[![Buy me a Redbull](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20Redbull&emoji=%E2%98%95&slug=SFidelisFPV&button_colour=5F7FFF&font_colour=ffffff&font_family=Bree&outline_colour=000000&coffee_colour=5F7FFF)](https://www.buymeacoffee.com/SFidelisFPV)
+
 Shared core for Main Sequence Demo UE4SS mods. It has three parts:
 
 - **Native DLL** (`cpp\MSCore`, UE4SS C++ mod): sends ship commands through the game's own `AddInputCommand` route, reads sectors and jump data, arms the map-pin hook, and runs the mod-update checks.
