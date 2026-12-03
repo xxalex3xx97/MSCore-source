@@ -67,9 +67,10 @@ namespace
     constexpr size_t MP_BIG = 64 * 1024;
     constexpr ULONGLONG MP_REPORT_MS = 60000;
     struct MpSample { uint64_t key, bytes; };
-    std::mutex g_mp_mx;
-    std::unordered_map<uint64_t, MpSample> g_mp_live;
-    std::unordered_map<uint64_t, MpRow> g_mp_rows;
+    // leaked on purpose: the allocator hooks outlive static destructors (other threads can still free at exit)
+    std::mutex& g_mp_mx = *new std::mutex;
+    std::unordered_map<uint64_t, MpSample>& g_mp_live = *new std::unordered_map<uint64_t, MpSample>;
+    std::unordered_map<uint64_t, MpRow>& g_mp_rows = *new std::unordered_map<uint64_t, MpRow>;
     std::atomic<uint8_t> g_mp_bloom[1u << 24];
     thread_local uint32_t t_mp_cnt = 0;
     thread_local bool t_mp_busy = false;
@@ -80,7 +81,7 @@ namespace
     MpRealloc_t o_realloc = nullptr;
     MpFree_t o_free = nullptr;
 
-    void mp_untrack(void* pv)
+    void mp_untrack_impl(void* pv)
     {
         const uint64_t p = reinterpret_cast<uint64_t>(pv);
         if (!p || g_mp_bloom[mp_idx(p)].load(std::memory_order_relaxed) == 0) return;
@@ -106,7 +107,7 @@ namespace
 
     struct MpBusy { MpBusy() { t_mp_busy = true; } ~MpBusy() { t_mp_busy = false; } };
 
-    void mp_track(void* pv, SIZE_T n)
+    void mp_track_impl(void* pv, SIZE_T n)
     {
         if (!pv || t_mp_busy) return;
         if (!(n >= MP_BIG || (++t_mp_cnt % MP_N) == 0)) return;
@@ -131,6 +132,10 @@ namespace
         g_mp_live[p] = { key, n * weight };
         g_mp_bloom[mp_idx(p)].fetch_add(1, std::memory_order_relaxed);
     }
+
+    // bad_alloc must never escape through the game allocator: switch the profiler off instead
+    void mp_untrack(void* pv) { try { mp_untrack_impl(pv); } catch (...) { g_mp_on.store(false); } }
+    void mp_track(void* pv, SIZE_T n) { try { mp_track_impl(pv, n); } catch (...) { g_mp_on.store(false); } }
 
     void* mp_malloc(RC::Unreal::FMalloc* self, SIZE_T n, uint32_t al)
     {
