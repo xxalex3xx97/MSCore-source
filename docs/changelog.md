@@ -5,6 +5,12 @@ nav_order: 6
 
 # Changelog
 
+## 0.9.9 - Memory growth fix (memwatch, memprof, memfix)
+- **Fixed:** large RAM growth in long sessions. Niagara CPU particle buffers are now capped at 65536 particles per emitter, once per world (`memfix`). Verified in game: working set about 1.6 GB (was up to 16 GB). Opt out with `Mods\MSCore\memfix_off.txt`.
+- **New:** `memwatch` writes a `MEM` line to the log and runs a guarded GC. Opt out with `Mods\MSCore\memwatch_off.txt`.
+- **New:** `memprof` is an allocator sampling profiler (`LEAK` top list in the log). Opt out with `Mods\MSCore\memprof_off.txt`.
+- Honest scope: the allocator hook (memprof) was verified in one game session only.
+
 ## 0.9.8 - Verified on game build 149347840
 - **Changed:** verified game build is now 149347840 (game update). No code change.
 

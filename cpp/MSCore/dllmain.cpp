@@ -51,6 +51,7 @@ using namespace RC::Unreal;
 #include "msc_fleets.hpp"
 #include "msc_rockreg.hpp"
 #include "msc_world.hpp"
+#include "msc_memwatch.hpp"
 #include "msc_ballistics.hpp"
 #include "msc_factory.hpp"
 #include "msc_station.hpp"
@@ -310,6 +311,22 @@ namespace
             if (g_strafe_off.load()) { detail = "SKIP strafe_off.txt exists (feature off)"; return false; }
             bool ok = false;
             if (!seh_run([&] { ok = strafe_selftest(detail); })) { detail = "strafe selftest faulted"; module_disable(STR("strafe"), STR("selfcheck fault")); return false; }
+            return ok;
+        }
+        if (name == "memwatch")
+        {
+            if (g_mw_off.load()) { detail = "SKIP memwatch_off.txt exists (feature off)"; return false; }
+            if (!module_ok(STR("memwatch"))) { detail = "memwatch off: " + caps_text(); return false; }
+            bool ok = false;
+            if (!seh_run([&] { ok = memwatch_selftest(detail); })) { detail = "memwatch selftest faulted"; module_disable(STR("memwatch"), STR("selfcheck fault")); return false; }
+            return ok;
+        }
+        if (name == "memprof")
+        {
+            if (g_mp_off.load()) { detail = "SKIP memprof_off.txt exists (feature off)"; return false; }
+            if (!module_ok(STR("memprof"))) { detail = "memprof off: " + caps_text(); return false; }
+            bool ok = false;
+            if (!seh_run([&] { ok = memprof_selftest(detail); })) { detail = "memprof selftest faulted"; module_disable(STR("memprof"), STR("selfcheck fault")); return false; }
             return ok;
         }
         if (name == "capture")
@@ -716,6 +733,41 @@ namespace
         try { capture_tick(); }
         catch (...) { g_cap_dead = true; }
         return 0;
+    }
+
+    // Lua: memwatch_tick(luaKB number, ready 0|1) -> 1 when a GC is due, else 0 (msc_memwatch.hpp)
+    int lua_memwatch_tick(const LuaMadeSimple::Lua& lua)
+    {
+        int act = 0;
+        try
+        {
+            if (nums(lua, 2))
+            {
+                const double kb = lua.get_float(1);
+                const bool ready = lua.get_integer(1) != 0;
+                act = memwatch_tick(kb, ready);
+            }
+        }
+        catch (...) { module_disable(STR("memwatch"), STR("memwatch_tick exception")); act = 0; }
+        lua.set_integer(act);
+        return 1;
+    }
+
+    // Lua: memwatch_gc_done(luaKB_after number, how integer) -> 0
+    int lua_memwatch_gc_done(const LuaMadeSimple::Lua& lua)
+    {
+        try
+        {
+            if (nums(lua, 2))
+            {
+                const double kb = lua.get_float(1);
+                const int how = arg_int(lua);
+                memwatch_gc_done(kb, how);
+            }
+        }
+        catch (...) { module_disable(STR("memwatch"), STR("memwatch_gc_done exception")); }
+        lua.set_integer(0);
+        return 1;
     }
 
     // Lua: check(name) -> ok, detail (see check_one)
@@ -1282,6 +1334,8 @@ namespace
         if (mscl::fs::exists(dir / L"floaters_off.txt", ec)) g_flo_off.store(true);
         if (mscl::fs::exists(dir / L"ballistics_off.txt", ec)) g_bal_off.store(true);
         if (mscl::fs::exists(dir / L"strafe_off.txt", ec)) g_strafe_off.store(true);
+        if (mscl::fs::exists(dir / L"memwatch_off.txt", ec)) g_mw_off.store(true);
+        if (mscl::fs::exists(dir / L"memprof_off.txt", ec)) g_mp_off.store(true);
         if (mscl::fs::exists(dir / L"strafe_probe_on.txt", ec)) g_cap_on.store(true);
         if (mscl::fs::exists(dir / L"combat_fire_console.txt", ec)) g_fire_console.store(true);
         if (mscl::fs::exists(dir / L"refund_probe.txt", ec)) ref_set(true);
@@ -1440,6 +1494,8 @@ static void register_globals(LuaMadeSimple::Lua& lua, const std::wstring& mod_na
     lua.register_function("MSCoreNative_pinned", lua_pinned);
     lua.register_function("MSCoreNative_pin_ensure", lua_pin_ensure);
     lua.register_function("MSCoreNative_capture_tick", lua_capture_tick);
+    lua.register_function("MSCoreNative_memwatch_tick", lua_memwatch_tick);
+    lua.register_function("MSCoreNative_memwatch_gc_done", lua_memwatch_gc_done);
     lua.register_function("MSCoreNative_check", lua_check);
     lua.register_function("MSCoreNative_loader_status", lua_loader_status);
     lua.register_function("MSCoreNative_scan", lua_scan);
@@ -1486,7 +1542,7 @@ public:
     MSCoreMod() : CppUserModBase()
     {
         ModName = STR("MSCore");
-        ModVersion = STR("0.9.8");
+        ModVersion = STR("0.9.9");
         ModDescription = STR("MSCore native helpers for Main Sequence mods");
         ModAuthors = STR("local");
         Output::send<LogLevel::Normal>(STR("[MSCore] native DLL loaded\n"));
@@ -1509,7 +1565,24 @@ public:
         register_globals(lua, STR("MSCore"));
         try { static bool once = false; if (!once) { once = true; refund_file_switch(); } } catch (...) {}
         // WHAT: one startup line of the capabilities. split and refund offsets resolve on first use, so they are not in it yet.
-        try { static bool caps_once = false; if (!caps_once) { caps_once = true; nat_resolve(); scan_resolve(); rr_resolve(); ships_resolve(); flight_resolve(); repair_resolve(); combat_resolve(); estations_resolve(); stshield_resolve(); floaters_resolve(); threat_resolve(); strafe_resolve(); ballistics_resolve(); world_resolve(); stnames_resolve(); fleets_resolve(); msc_log(STR("COMPAT CAPS ") + widen(caps_text()) + STR("(split/refund offsets resolve on first use)")); } } catch (...) {}
+        try { static bool caps_once = false; if (!caps_once) { caps_once = true; nat_resolve(); scan_resolve(); rr_resolve(); ships_resolve(); flight_resolve(); repair_resolve(); combat_resolve(); estations_resolve(); stshield_resolve(); floaters_resolve(); threat_resolve(); strafe_resolve(); ballistics_resolve(); world_resolve(); stnames_resolve(); fleets_resolve(); memwatch_resolve(); msc_log(STR("COMPAT CAPS ") + widen(caps_text()) + STR("(split/refund offsets resolve on first use)")); } } catch (...) {}
+        // WHAT: memprof install, once, after the file switches are read and the caps rows exist.
+        try
+        {
+            static bool mp_once = false;
+            if (!mp_once)
+            {
+                mp_once = true;
+                if (g_mp_off.load()) module_disable(STR("memprof"), STR("memprof_off.txt"));
+                else
+                {
+                    std::string why;
+                    if (mp_install(why)) msc_log(STR("memprof ON (GMalloc vtable hooked)"));
+                    else module_disable(STR("memprof"), widen(why));
+                }
+            }
+        }
+        catch (...) { module_disable(STR("memprof"), STR("install exception")); }
     }
 
     auto on_lua_start(RC::StringViewType mod_name, LuaMadeSimple::Lua& lua, LuaMadeSimple::Lua&, LuaMadeSimple::Lua&, LuaMadeSimple::Lua*) -> void override

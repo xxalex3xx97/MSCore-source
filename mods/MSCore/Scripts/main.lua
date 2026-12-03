@@ -26,4 +26,42 @@ id = MSCore.events.on("tick", function()
 end)
 -- input capture probe (no-op unless Mods/MSCore/strafe_probe_on.txt exists): arms its hook / polls, prints the rate line
 MSCore.events.on("tick", function() if MSCore.native and MSCore.native.capture_tick then MSCore.native.capture_tick() end end)
+-- memwatch (msc_memwatch.hpp): native decides when a GC is due, Lua runs it
+MSCore.events.on("tick", function()
+  local n = MSCore.native
+  if not (n and n.memwatch_tick) then return end
+  local R, S = MSCore.resolve, MSCore.safe
+  local ready = S.live(table.unpack(R.controller)) and S.live(table.unpack(R.player))
+  local act = n.memwatch_tick(collectgarbage("count"), ready and 1 or 0)
+  if act ~= 1 then return end
+  collectgarbage("collect")
+  local how = 0
+  local okk, kl = pcall(StaticFindObject, "/Script/Engine.Default__KismetSystemLibrary")
+  if okk and kl and kl:IsValid() then
+    if pcall(function() kl:CollectGarbage() end) then how = 1
+    else local pc = FindFirstOf("PlayerController")
+      if pc and pcall(function() kl:ExecuteConsoleCommand(pc, "obj gc", pc) end) then how = 2 end end
+  end
+  n.memwatch_gc_done(collectgarbage("count"), how)
+end)
+-- memfix: Niagara CPU particle buffers were 19 GB of the heap (366 x ~52 MB, memprof run 2026-12-03). Cap particles per emitter once per world.
+-- Engine cvars only, no game names. Opt-out: Mods/MSCore/memfix_off.txt. Logs the live NiagaraComponent count so memprof can be compared.
+local memfixDone, memfixTicks = false, 0
+local MEMFIX_CAP = 65536   -- engine default 1,000,000; raise here if effects look cut off
+MSCore.events.on("tick", function()
+  if memfixDone then return end
+  local R, S = MSCore.resolve, MSCore.safe
+  if not (S.live(table.unpack(R.controller)) and S.live(table.unpack(R.player))) then memfixTicks = 0 return end
+  memfixTicks = memfixTicks + 1
+  if memfixTicks < 8 then return end
+  memfixDone = true
+  local f = io.open(debug.getinfo(1, "S").source:sub(2):gsub("\\", "/"):gsub("Scripts/[^/]*$", "") .. "memfix_off.txt", "rb")
+  if f then f:close() print("[MSCore] memfix SKIP memfix_off.txt exists\n") return end
+  local okk, kl = pcall(StaticFindObject, "/Script/Engine.Default__KismetSystemLibrary")
+  local pc = FindFirstOf("PlayerController")
+  if not (okk and kl and kl:IsValid() and pc) then print("[MSCore] memfix FAIL no KismetSystemLibrary/PlayerController\n") return end
+  local ok = pcall(function() kl:ExecuteConsoleCommand(pc, "fx.MaxNiagaraCPUParticlesPerEmitter " .. MEMFIX_CAP, pc) end)
+  local okc, comps = pcall(FindAllOf, "NiagaraComponent")
+  print(("[MSCore] memfix cap=%d applied=%s niagara_components=%s\n"):format(MEMFIX_CAP, tostring(ok), okc and comps and tostring(#comps) or "?"))
+end)
 print("[MSCore] loaded v" .. MSCore.version .. " api " .. MSCore.api .. ", selfcheck runs ~8 s after a world is loaded\n")

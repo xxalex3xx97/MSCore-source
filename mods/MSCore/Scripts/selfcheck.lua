@@ -257,6 +257,8 @@ function M.run(MSCore)
         if not D.enabled then return "SKIP", "disabled (no Mods/MSCore/deveval_on.txt or deveval_off.txt present)" end
         return "OK", "loaded, enabled, polls=" .. D.polls .. " runs=" .. D.runs
     end)
+    check("ships.memwatch", nativeCheck("memwatch"))   -- memwatch phase 1
+    check("ships.memprof", nativeCheck("memprof"))   -- memprof phase 2
     check("ships.capture", nativeCheck("capture"))   -- probe, SKIP unless strafe_probe_on.txt
     check("fleets.list", function()
         if not MSCore.fleets then return "BROKEN", "MSCore.fleets missing" end
