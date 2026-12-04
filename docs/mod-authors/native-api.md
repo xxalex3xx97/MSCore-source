@@ -226,6 +226,12 @@ The combat module is ON by default. It is OFF only while the file `Mods\MSCore\c
 |---|---|---|---|
 | `MSCore_dock_kind` | `void* dock` | `int` | `1` industrial, `0` normal, `-1` unknown, `-2` stations module off. Rule in `cpp\MSCore\msc_dockkind.hpp`. Selfcheck `stations.dock_kind`. |
 
+## API 31: ghost dock heal (on unless Mods\MSCore\ship_ghost_dock_off.txt exists)
+
+| Export | Args | Returns | Notes |
+|---|---|---|---|
+| `MSCore_heal_ship_dock` | `int sid, wchar_t* msg, int n` | `int` | Ship has DockID > 0, no live Dock object with that id, no live Dock prop, not undocking: detach the actor from its attach parent (KeepWorld) and set DockID 0. `1` healed, `0` clean, `-1` ship gone or fault, `-2` module off, `-3` docks not loaded, `-4` detach function missing, `-5` detach did not clear parent. `msg` gets one line. Game thread. Selfcheck `ships.ghostdock`. |
+
 ## API 27: floaters (on unless Mods\MSCore\floaters_off.txt exists)
 
 | Export | Args | Returns | Notes |

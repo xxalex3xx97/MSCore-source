@@ -62,6 +62,7 @@ using namespace RC::Unreal;
 #include "msc_nullcls.hpp"
 #include "msc_loader.hpp"
 #include "msc_dockkind.hpp"
+#include "msc_ghostdock.hpp"
 
 namespace
 {
@@ -311,6 +312,14 @@ namespace
             if (g_strafe_off.load()) { detail = "SKIP strafe_off.txt exists (feature off)"; return false; }
             bool ok = false;
             if (!seh_run([&] { ok = strafe_selftest(detail); })) { detail = "strafe selftest faulted"; module_disable(STR("strafe"), STR("selfcheck fault")); return false; }
+            return ok;
+        }
+        if (name == "ghostdock")
+        {
+            if (g_gd_off.load()) { detail = "SKIP ship_ghost_dock_off.txt exists (feature off)"; return false; }
+            if (!module_ok(STR("ghostdock"))) { detail = "ghostdock off: " + caps_text(); return false; }
+            bool ok = false;
+            if (!seh_run([&] { ok = ghostdock_selftest(detail); })) { detail = "ghostdock selftest faulted"; module_disable(STR("ghostdock"), STR("selfcheck fault")); return false; }
             return ok;
         }
         if (name == "memwatch")
@@ -820,6 +829,7 @@ namespace
                 const int sys = arg_int(lua);
                 const bool loaded = arg_int(lua) != 0;
                 const auto rows = scan_rows(kind, age < 0 ? 0 : static_cast<ULONGLONG>(age), type, sys, loaded);
+                if (kind == 0) { try { ghost_auto(rows); } catch (...) {} }
                 for (const MsScanRow& r : rows) out += scan_line(r) + "\n";
                 ok = true;
             }
@@ -1336,6 +1346,7 @@ namespace
         if (mscl::fs::exists(dir / L"strafe_off.txt", ec)) g_strafe_off.store(true);
         if (mscl::fs::exists(dir / L"memwatch_off.txt", ec)) g_mw_off.store(true);
         if (mscl::fs::exists(dir / L"memprof_off.txt", ec)) g_mp_off.store(true);
+        if (mscl::fs::exists(dir / L"ship_ghost_dock_off.txt", ec)) g_gd_off.store(true);
         if (mscl::fs::exists(dir / L"strafe_probe_on.txt", ec)) g_cap_on.store(true);
         if (mscl::fs::exists(dir / L"combat_fire_console.txt", ec)) g_fire_console.store(true);
         if (mscl::fs::exists(dir / L"refund_probe.txt", ec)) ref_set(true);
@@ -1565,7 +1576,7 @@ public:
         register_globals(lua, STR("MSCore"));
         try { static bool once = false; if (!once) { once = true; refund_file_switch(); } } catch (...) {}
         // WHAT: one startup line of the capabilities. split and refund offsets resolve on first use, so they are not in it yet.
-        try { static bool caps_once = false; if (!caps_once) { caps_once = true; nat_resolve(); scan_resolve(); rr_resolve(); ships_resolve(); flight_resolve(); repair_resolve(); combat_resolve(); estations_resolve(); stshield_resolve(); floaters_resolve(); threat_resolve(); strafe_resolve(); ballistics_resolve(); world_resolve(); stnames_resolve(); fleets_resolve(); memwatch_resolve(); msc_log(STR("COMPAT CAPS ") + widen(caps_text()) + STR("(split/refund offsets resolve on first use)")); } } catch (...) {}
+        try { static bool caps_once = false; if (!caps_once) { caps_once = true; nat_resolve(); scan_resolve(); rr_resolve(); ships_resolve(); flight_resolve(); repair_resolve(); combat_resolve(); estations_resolve(); stshield_resolve(); floaters_resolve(); threat_resolve(); strafe_resolve(); ballistics_resolve(); world_resolve(); stnames_resolve(); fleets_resolve(); memwatch_resolve(); ghostdock_resolve(); msc_log(STR("COMPAT CAPS ") + widen(caps_text()) + STR("(split/refund offsets resolve on first use)")); } } catch (...) {}
         // WHAT: memprof install, once, after the file switches are read and the caps rows exist.
         try
         {
@@ -1600,7 +1611,7 @@ extern "C"
     // C API for other native mods (MiningBenchMod). Each call returns 1 on success, 0 on failure; err gets the reason (errlen wide chars).
     // Native ABI counter, separate from the Lua API (MSCore.api in mscore.lua, now 3).
     // MSCore_api: 3 = scan and chunk hold (mining refuses to load below 3 when it needs them); 4 = factory exports below; 5 = add_block, pending, read_block_class (Lua only); 6 = read_docks and the block id column of read_station (Lua only); 7 = MSCore_chunk_hold2 (chunk radius); 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = MSCore_ship_flight, MSCore_ship_set_throttle, MSCore_ship_zero, MSCore_ship_console, MSCore_actor_loc (10 also has MSCore_world_paused); 11 = MSCore_ship_repair, MSCore_ship_repair_need; 12 = station names export (MSCore_stations); 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service). set_dock_filter is a Lua native only (no C export, number unchanged). 17-29: see the list on MSCore_api below.
-    MSCORE_API int MSCore_api() { try { return mscl::kNativeApi; } catch (...) { module_disable(STR("misc"), STR("MSCore_api exception")); return 0; } }   // 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = flight exports; 11 = repair exports; 12 = station names export; 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service); 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range (stub); combat module is on unless Mods\MSCore\combat_off.txt exists; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy (combat module); 21 = MSCore_ship_threat (threat module, on unless Mods\MSCore\threat_off.txt exists); 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick (strafe module, on unless Mods\MSCore\strafe_off.txt exists); 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion (combat module); 25 = MSCore_ship_guns, MSCore_sim_rate (ballistics module, on unless Mods\MSCore\ballistics_off.txt exists); 26 = MSCore_enemy_stations (estations module, on unless Mods\MSCore\estations_off.txt exists); 27 = MSCore_floaters (floaters module, on unless Mods\MSCore\floaters_off.txt exists); 28 = MSCore_chunk_stats (chunk hold counters); 29 = MSCore_station_zones (stshield module, on unless Mods\MSCore\stshield_off.txt exists)
+    MSCORE_API int MSCore_api() { try { return mscl::kNativeApi; } catch (...) { module_disable(STR("misc"), STR("MSCore_api exception")); return 0; } }   // 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = flight exports; 11 = repair exports; 12 = station names export; 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service); 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range (stub); combat module is on unless Mods\MSCore\combat_off.txt exists; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy (combat module); 21 = MSCore_ship_threat (threat module, on unless Mods\MSCore\threat_off.txt exists); 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick (strafe module, on unless Mods\MSCore\strafe_off.txt exists); 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion (combat module); 25 = MSCore_ship_guns, MSCore_sim_rate (ballistics module, on unless Mods\MSCore\ballistics_off.txt exists); 26 = MSCore_enemy_stations (estations module, on unless Mods\MSCore\estations_off.txt exists); 27 = MSCore_floaters (floaters module, on unless Mods\MSCore\floaters_off.txt exists); 28 = MSCore_chunk_stats (chunk hold counters); 29 = MSCore_station_zones (stshield module, on unless Mods\MSCore\stshield_off.txt exists); 30 = reserved (dock_listed, not in this build); 31 = MSCore_heal_ship_dock (ghostdock module, on unless Mods\MSCore\ship_ghost_dock_off.txt exists)
 
     MSCORE_API int MSCore_add_input(int receiver, void* cmd, wchar_t* err, int errlen)
     {
@@ -1793,6 +1804,7 @@ extern "C"
         {
             const auto rows = scan_rows(kind, max_age_ms < 0 ? 0 : static_cast<ULONGLONG>(max_age_ms), type ? std::string(type) : std::string(),
                                         sys, loaded_only != 0);
+            if (kind == 0) { try { ghost_auto(rows); } catch (...) {} }
             const int n = static_cast<int>(rows.size());
             if (out && max > 0) for (int i = 0; i < n && i < max; ++i) out[i] = rows[i];
             return n;
@@ -2070,6 +2082,19 @@ extern "C"
     MSCORE_API int MSCore_ship_repair(int sid, int count, int creative, wchar_t* err, int errlen)
     {
         return export_call([&](std::wstring& e) { return ship_repair(sid, count, creative != 0, e); }, err, errlen, STR("repair"));
+    }
+
+    // ghost dock heal (API 31, on unless Mods\MSCore\ship_ghost_dock_off.txt exists): ship sid has DockID>0 but no live Dock object: detach the actor from its station parent (KeepWorld) and set DockID 0. msg gets one line. 1 healed, 0 clean, -1 ship gone/fault, -2 module off, -3 docks not loaded, -4 detach fn missing, -5 detach did not clear parent. Game thread.
+    MSCORE_API int MSCore_heal_ship_dock(int sid, wchar_t* msg, int n)
+    {
+        try
+        {
+            if (!ghostdock_enabled()) { copy_err(STR("ghostdock off"), msg, n); return -2; }
+            std::set<int> ids;
+            if (!gd_dock_ids(ids)) { module_disable(STR("ghostdock"), STR("dock list fault")); copy_err(STR("dock list fault"), msg, n); return -1; }
+            std::wstring m; const int r = gd_heal_one(sid, ids, m); copy_err(m, msg, n); return r;
+        }
+        catch (...) { module_disable(STR("ghostdock"), STR("heal exception")); return -1; }
     }
 
     // repair items needed to fully repair ship sid: ceil((GetTotalHull - GetCurrentHull) / 10). 0 full, -1 unreadable or exception, -2 repair module off.

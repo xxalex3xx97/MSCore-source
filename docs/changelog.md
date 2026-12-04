@@ -5,6 +5,9 @@ nav_order: 6
 
 # Changelog
 
+## Unreleased - ghost dock heal (API 31)
+- **New:** C export `MSCore_heal_ship_dock(sid, msg, n)`: a ship with DockID > 0 but no live Dock object (stale id restored by the game) is detached from its station parent and DockID set to 0. 1 healed, 0 clean, -1 ship gone/fault, -2 module off, -3 docks not loaded, -4/-5 detach failed. MSCore also heals listed ships itself, once per ship. Opt out with `Mods\MSCore\ship_ghost_dock_off.txt`. Native API 29 -> 31, selfcheck ships.ghostdock.
+
 ## 0.9.9 - Memory growth fix (memwatch, memprof, memfix)
 - **Fixed:** large RAM growth in long sessions. Niagara CPU particle buffers are now capped at 65536 particles per emitter, once per world (`memfix`). Verified in game: working set about 1.6 GB (was up to 16 GB). Opt out with `Mods\MSCore\memfix_off.txt`.
 - **New:** `memwatch` writes a `MEM` line to the log and runs a guarded GC. Opt out with `Mods\MSCore\memwatch_off.txt`.
