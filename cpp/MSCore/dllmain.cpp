@@ -779,6 +779,15 @@ namespace
         return 1;
     }
 
+    // Lua: ghost_tick(ready 0|1) -> 0. Game-thread tick only (main.lua): ghost-dock self-heal (msc_ghostdock.hpp).
+    int lua_ghost_tick(const LuaMadeSimple::Lua& lua)
+    {
+        try { if (nums(lua, 1)) ghost_tick(lua.get_integer(1) != 0); }
+        catch (...) { module_disable(STR("ghostdock"), STR("ghost_tick exception")); }
+        lua.set_integer(0);
+        return 1;
+    }
+
     // Lua: check(name) -> ok, detail (see check_one)
     int lua_check(const LuaMadeSimple::Lua& lua)
     {
@@ -829,7 +838,6 @@ namespace
                 const int sys = arg_int(lua);
                 const bool loaded = arg_int(lua) != 0;
                 const auto rows = scan_rows(kind, age < 0 ? 0 : static_cast<ULONGLONG>(age), type, sys, loaded);
-                if (kind == 0) { try { ghost_auto(rows); } catch (...) {} }
                 for (const MsScanRow& r : rows) out += scan_line(r) + "\n";
                 ok = true;
             }
@@ -1507,6 +1515,7 @@ static void register_globals(LuaMadeSimple::Lua& lua, const std::wstring& mod_na
     lua.register_function("MSCoreNative_capture_tick", lua_capture_tick);
     lua.register_function("MSCoreNative_memwatch_tick", lua_memwatch_tick);
     lua.register_function("MSCoreNative_memwatch_gc_done", lua_memwatch_gc_done);
+    lua.register_function("MSCoreNative_ghost_tick", lua_ghost_tick);
     lua.register_function("MSCoreNative_check", lua_check);
     lua.register_function("MSCoreNative_loader_status", lua_loader_status);
     lua.register_function("MSCoreNative_scan", lua_scan);
@@ -1804,7 +1813,6 @@ extern "C"
         {
             const auto rows = scan_rows(kind, max_age_ms < 0 ? 0 : static_cast<ULONGLONG>(max_age_ms), type ? std::string(type) : std::string(),
                                         sys, loaded_only != 0);
-            if (kind == 0) { try { ghost_auto(rows); } catch (...) {} }
             const int n = static_cast<int>(rows.size());
             if (out && max > 0) for (int i = 0; i < n && i < max; ++i) out[i] = rows[i];
             return n;
@@ -2084,7 +2092,7 @@ extern "C"
         return export_call([&](std::wstring& e) { return ship_repair(sid, count, creative != 0, e); }, err, errlen, STR("repair"));
     }
 
-    // ghost dock heal (API 31, on unless Mods\MSCore\ship_ghost_dock_off.txt exists): ship sid has DockID>0 but no live Dock object: detach the actor from its station parent (KeepWorld) and set DockID 0. msg gets one line. 1 healed, 0 clean, -1 ship gone/fault, -2 module off, -3 docks not loaded, -4 detach fn missing, -5 detach did not clear parent. Game thread.
+    // ghost dock heal (API 31, on unless Mods\MSCore\ship_ghost_dock_off.txt exists): ship sid has DockID>0 but no live Dock object: detach the actor from its station parent (KeepWorld) and set DockID 0. msg gets one line. 1 healed, 0 clean, -1 ship gone/fault, -2 module off, -3 docks not loaded, -4 detach fn missing, -5 detach did not clear parent, -6 ship actor not loaded, -7 needed prop unreadable, -8 detach rule param missing. Game thread.
     MSCORE_API int MSCore_heal_ship_dock(int sid, wchar_t* msg, int n)
     {
         try
@@ -2092,7 +2100,7 @@ extern "C"
             if (!ghostdock_enabled()) { copy_err(STR("ghostdock off"), msg, n); return -2; }
             std::set<int> ids;
             if (!gd_dock_ids(ids)) { module_disable(STR("ghostdock"), STR("dock list fault")); copy_err(STR("dock list fault"), msg, n); return -1; }
-            std::wstring m; const int r = gd_heal_one(sid, ids, m); copy_err(m, msg, n); return r;
+            std::wstring m; const int r = gd_heal_one(sid, ids, false, m); copy_err(m, msg, n); return r;
         }
         catch (...) { module_disable(STR("ghostdock"), STR("heal exception")); return -1; }
     }

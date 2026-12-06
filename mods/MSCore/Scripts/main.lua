@@ -44,6 +44,13 @@ MSCore.events.on("tick", function()
   end
   n.memwatch_gc_done(collectgarbage("count"), how)
 end)
+-- ghost-dock self-heal (msc_ghostdock.hpp): runs here on the game thread; native throttles to 5 s and resets when the world is not ready
+MSCore.events.on("tick", function()
+  local n = MSCore.native
+  if not (n and n.ghost_tick) then return end
+  local R, S = MSCore.resolve, MSCore.safe
+  n.ghost_tick((S.live(table.unpack(R.controller)) and S.live(table.unpack(R.player))) and 1 or 0)
+end)
 -- memfix: Niagara CPU particle buffers were 19 GB of the heap (366 x ~52 MB, memprof run 2026-12-03). Cap particles per emitter once per world.
 -- Engine cvars only, no game names. Opt-out: Mods/MSCore/memfix_off.txt. Logs the live NiagaraComponent count so memprof can be compared.
 local memfixDone, memfixTicks = false, 0
