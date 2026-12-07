@@ -12,7 +12,7 @@ from pathlib import Path
 
 BEGIN = "-- BEGIN GENERATED"
 END = "-- END GENERATED"
-CATALOG = Path(r"F:\MSDemoMods-public\tools\factory-blueprint\extract\catalog4.json")
+CATALOG = Path(r"F:\MainSequence\tools\factory-blueprint\extract\catalog4.json")
 PROBE = Path(r"F:\ms-factory-bp\mods\MiningBenchMod\mb_bpprobe.hpp")
 
 

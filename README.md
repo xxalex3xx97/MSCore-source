@@ -97,7 +97,7 @@ There is no `DISABLED` status in `selfcheck.log`. A module that switched itself 
 | What | How |
 |---|---|
 | Turn a whole mod off | **Disable/Enable** in the manager (files move to `Mods\MSCore\disabled\<mod>`) |
-| Designer guard (native hook) | Create an empty `Mods\MSCore\designer_guard_off.txt` before starting the game |
+| Designer guard (native hook) | Set `modules.designer_guard` to `false` in `Mods\MSCore\config.json` before starting the game (or create an empty `Mods\MSCore\designer_guard_off.txt`, still honored) |
 | A module at runtime (mods) | `MSCore.module_disable("blocks")`. Names: `widgets`, `blocks`, `hologram`, `items`, `fleets`, `designer_guard`, `rockreg`, `scan` |
 
 ### For mod authors
@@ -193,9 +193,9 @@ Environment overrides (set them when your paths differ from the defaults):
 
 | Variable | Used by | Default (author's machine) |
 |---|---|---|
-| `MS_UE4SS_ROOT` | `build.ps1`, `scripts\release.ps1` | `F:\MSDemoMods\build\RE-UE4SS` |
+| `MS_UE4SS_ROOT` | `build.ps1`, `scripts\release.ps1` | `F:\mscore-build\RE-UE4SS-v4` |
 | `MS_GAME_DIR` | `build.ps1`, `scripts\release.ps1` | `F:\SteamLibrary\steamapps\common\Main Sequence Demo` |
-| `MS_LUAC` | `scripts\check.ps1` | luac on PATH, else F:\MSDemoMods-public\tests\out\luac.exe |
+| `MS_LUAC` | `scripts\check.ps1` | luac on PATH, else F:\MainSequence\tools\lua\luac.exe |
 
 PowerShell example: `$env:MS_UE4SS_ROOT = 'D:\src\RE-UE4SS'`.
 

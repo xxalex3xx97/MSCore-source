@@ -1,5 +1,5 @@
 -- DevEval: runtime eval/probe tool inside MSCore's Lua side. DEV ONLY. Never opens sockets.
--- Gate: Mods/MSCore/deveval_on.txt must exist (checked at load and every poll); deveval_off.txt present = disabled even when on-marker exists.
+-- Gate: config.json dev.eval (native MSCoreNative_option, checked at load and every poll); fallback without native: deveval_on.txt must exist and deveval_off.txt absent.
 -- Protocol (Mods/MSCore/deveval/): write eval_in/NAME.lua, then append "NAME" as a line to eval_in/_go.txt (no dir listing in Lua;
 --   avoids spawning cmd). Shortcut: eval_in/now.lua runs by itself. Request runs once on the game thread, file renamed to NAME.lua.done.
 --   Output: eval_out/NAME.txt (<=64 KB) + one tagged summary line in eval_out.txt (ring, ~200 KB).
@@ -14,7 +14,10 @@ local MAX_REQ_OUT, MAX_RING = 64 * 1024, 200 * 1024
 local MSCore, worldTicks = nil, 0
 
 local function exists(p) local f = io.open(p, "rb") if f then f:close() return true end return false end
-local function on() return exists(ROOT .. "deveval_on.txt") and not exists(ROOT .. "deveval_off.txt") end
+local function on()
+    if type(MSCoreNative_option) == "function" then local ok, v = pcall(MSCoreNative_option, "dev.eval") if ok then return v == true end end
+    return exists(ROOT .. "deveval_on.txt") and not exists(ROOT .. "deveval_off.txt")
+end
 local function stamp() return os.date("%Y-%m-%d %H:%M:%S") end
 local function writeFile(p, s, mode) local f = io.open(p, mode or "wb") if not f then return false end f:write(s) f:flush() f:close() return true end
 local function readFile(p) local f = io.open(p, "rb") if not f then return nil end local s = f:read("a") f:close() return s end

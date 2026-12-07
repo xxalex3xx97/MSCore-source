@@ -31,7 +31,7 @@ Pick a free number for a new pak. Do not reuse a number that another mod ships.
 
 ## Retoc pipeline
 
-Tool: `retoc.exe` (repo copy under `F:\MSDemoMods\tools\retoc\`).
+Tool: `retoc.exe` (repo copy under `F:\MainSequence\tools\retoc\`).
 
 - Clone packages of **cooked vanilla assets** (legacy extract, 5.6-style headers):
   `retoc to-zen --version UE5_6 --no-parallel <dir> <out>.utoc`

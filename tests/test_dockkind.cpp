@@ -28,6 +28,10 @@ int main()
     cn(L"Foo", -1);
     cn(L"", -1);
 
+    CHECK(dock_listed_from(false, false) == -1);
+    CHECK(dock_listed_from(true, false) == 0);
+    CHECK(dock_listed_from(true, true) == 1);
+
     std::printf("test_dockkind: %d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;
 }

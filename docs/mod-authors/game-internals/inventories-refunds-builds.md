@@ -61,7 +61,7 @@ Do not change inventories or properties directly from a mod (`Inventory:AddItems
 - OBSERVED: the refund is the machine's build cost **plus the contents** of the machine (container items, one item per belt). It goes into the **sender's own inventory**. What does not fit is collected into **one drop object** at the machine.
 - OBSERVED: `bMass` only matters for conveyor belts, where it removes the connected chain.
 - OBSERVED: there is no creative-mode check on a refund.
-- OBSERVED: MSCore 0.7.5 (`msc_refund` detour) redirects refunds and build charges to an `InventoryGroup` of [unit, player]. Verified in game. Off switch: `Mods\MSCore\refund_redirect_off.txt`.
+- OBSERVED: MSCore 0.7.5 (`msc_refund` detour) redirects refunds and build charges to an `InventoryGroup` of [unit, player]. Verified in game. Default OFF; only Blueprint Unit arms it while it builds. Opt-in permanent on: `Mods\MSCore\refund_redirect_on.txt`.
 - INFERRED: the refund target is read once at the start of the refund function. A native hook can replace it.
 - UNKNOWN: whether a refund into another inventory is safe in co-op. A peer without the same change would put the items somewhere else.
 

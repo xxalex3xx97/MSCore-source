@@ -3,6 +3,8 @@
 #include <Windows.h>
 #include <cmath>
 #include <atomic>
+#include <fstream>
+#include <iterator>
 #include <mutex>
 #include <set>
 #include <string>
@@ -55,6 +57,7 @@ using namespace RC::Unreal;
 #include "msc_ballistics.hpp"
 #include "msc_factory.hpp"
 #include "msc_station.hpp"
+#include "msc_invxfer.hpp"
 #include "msc_rename.hpp"
 #include "msc_dockfilter.hpp"
 #include "msc_refund.hpp"
@@ -62,6 +65,9 @@ using namespace RC::Unreal;
 #include "msc_nullcls.hpp"
 #include "msc_loader.hpp"
 #include "msc_dockkind.hpp"
+#include "msc_ghostdock.hpp"
+#include "msc_jumpcancel.hpp"
+#include "msc_config_logic.hpp"
 
 namespace
 {
@@ -108,6 +114,37 @@ namespace
         if (!alive(o)) return -1;
         int r = -1;
         if (!seh_run([&] { UClass* c = o->GetClassPrivate(); if (c) r = dock_kind_from_class(std::wstring(c->GetName())); })) return -1;
+        return r;
+    }
+
+    // dock listed (API 30): 1 listed, 0 parent loaded and lacks it, -1 unknown. Rule in msc_dockkind.hpp. Game thread.
+    int dock_listed_read(UObject* dock)
+    {
+        if (!alive(dock)) return -1;
+        static std::map<int, ULONGLONG> miss;   // parent ids that are not stations: no FindAllOf rescan for 10 s
+        int r = -1;
+        if (!seh_run([&] {
+            const int id = obj_id(dock);
+            int32_t par = 0;
+            if (id <= 0 || !get_int_prop(dock, STR("ParentID"), par) || par <= 0) return;
+            const ULONGLONG now = GetTickCount64();
+            auto m = miss.find(par);
+            if (m != miss.end() && now - m->second < 10000) return;
+            UObject* st = find_by_id(STR("StationObject"), par);
+            if (!alive(st)) { miss[par] = now; return; }
+            FProperty* p = st->GetPropertyByNameInChain(STR("Docks"));
+            auto* ap = p ? CastField<FArrayProperty>(p) : nullptr;
+            if (!ap || !ap->GetInner()) return;
+            uint8_t* base = reinterpret_cast<uint8_t*>(st) + p->GetOffset_Internal();
+            bool has = false, ok = false;
+            if (CastField<FIntProperty>(ap->GetInner()))
+            { auto* arr = reinterpret_cast<TArray<int32_t>*>(base); const int n = arr->Num();
+              if (n >= 0 && n <= 100000) { ok = true; for (int i = 0; i < n; ++i) if ((*arr)[i] == id) { has = true; break; } } }
+            else if (CastField<FObjectProperty>(ap->GetInner()))
+            { auto* arr = reinterpret_cast<TArray<UObject*>*>(base); const int n = arr->Num();
+              if (n >= 0 && n <= 100000) { ok = true; for (int i = 0; i < n; ++i) if ((*arr)[i] && (*arr)[i] == dock) { has = true; break; } } }
+            r = dock_listed_from(ok, has);
+        })) return -1;
         return r;
     }
 
@@ -194,6 +231,17 @@ namespace
             const int r = dock_kind_read(dock);
             detail = "dock_kind=" + std::to_string(r);
             return r >= 0;
+        }
+        if (name == "dock_listed")
+        {
+            if (!module_ok(STR("stations"))) { detail = "stations off"; return false; }
+            std::vector<UObject*> v;
+            if (!seh_run([&] { UObjectGlobals::FindAllOf(STR("Dock"), v); })) { detail = "SKIP no docks (FindAllOf faulted)"; return false; }
+            int n1 = 0, n0 = 0, nu = 0, seen = 0;
+            for (UObject* o : v) { if (!alive(o)) continue; ++seen; const int x = dock_listed_read(o); if (x == 1) ++n1; else if (x == 0) ++n0; else ++nu; }
+            if (seen == 0) { detail = "SKIP no docks"; return false; }
+            detail = "listed=" + std::to_string(n1) + " removed=" + std::to_string(n0) + " unknown=" + std::to_string(nu);
+            return n1 > 0;
         }
         if (name == "stations")
         {
@@ -313,9 +361,32 @@ namespace
             if (!seh_run([&] { ok = strafe_selftest(detail); })) { detail = "strafe selftest faulted"; module_disable(STR("strafe"), STR("selfcheck fault")); return false; }
             return ok;
         }
+        if (name == "ghostdock")
+        {
+            if (g_gd_off.load()) { detail = "SKIP ship_ghost_dock_off.txt exists (feature off)"; return false; }
+            if (!module_ok(STR("ghostdock"))) { detail = "ghostdock off: " + caps_text(); return false; }
+            bool ok = false;
+            if (!seh_run([&] { ok = ghostdock_selftest(detail); })) { detail = "ghostdock selftest faulted"; module_disable(STR("ghostdock"), STR("selfcheck fault")); return false; }
+            return ok;
+        }
+        if (name == "jumpcancel")
+        {
+            if (g_jc_off.load()) { detail = "SKIP config.json modules.jump_cancel=false or jump_cancel_off.txt exists (feature off)"; return false; }
+            if (!module_ok(STR("jumpcancel"))) { detail = "jumpcancel off: " + caps_text(); return false; }
+            bool ok = false;
+            if (!seh_run([&] { ok = jumpcancel_selftest(detail); })) { detail = "jumpcancel selftest faulted"; module_disable(STR("jumpcancel"), STR("selfcheck fault")); return false; }
+            return ok;
+        }
+        if (name == "invxfer")
+        {
+            if (!module_ok(STR("invxfer"))) { detail = "invxfer off: " + caps_text(); return false; }
+            bool ok = false;
+            if (!seh_run([&] { ok = invxfer_selftest(detail); })) { detail = "invxfer selftest faulted"; module_disable(STR("invxfer"), STR("selfcheck fault")); return false; }
+            return ok;
+        }
         if (name == "memwatch")
         {
-            if (g_mw_off.load()) { detail = "SKIP memwatch_off.txt exists (feature off)"; return false; }
+            if (g_mw_off.load()) { detail = "SKIP config.json modules.memwatch=false or memwatch_off.txt exists (feature off)"; return false; }
             if (!module_ok(STR("memwatch"))) { detail = "memwatch off: " + caps_text(); return false; }
             bool ok = false;
             if (!seh_run([&] { ok = memwatch_selftest(detail); })) { detail = "memwatch selftest faulted"; module_disable(STR("memwatch"), STR("selfcheck fault")); return false; }
@@ -323,7 +394,7 @@ namespace
         }
         if (name == "memprof")
         {
-            if (g_mp_off.load()) { detail = "SKIP memprof_off.txt exists (feature off)"; return false; }
+            if (g_mp_off.load()) { detail = "SKIP config.json modules.memprof=false or memprof_off.txt exists (feature off)"; return false; }
             if (!module_ok(STR("memprof"))) { detail = "memprof off: " + caps_text(); return false; }
             bool ok = false;
             if (!seh_run([&] { ok = memprof_selftest(detail); })) { detail = "memprof selftest faulted"; module_disable(STR("memprof"), STR("selfcheck fault")); return false; }
@@ -331,7 +402,7 @@ namespace
         }
         if (name == "capture")
         {
-            if (!g_cap_on.load()) { detail = "SKIP strafe_probe_on.txt missing (probe off)"; return false; }
+            if (!g_cap_on.load()) { detail = "SKIP config.json dev.strafe_probe=false and strafe_probe_on.txt missing (probe off)"; return false; }
             detail = std::string(g_cap_dead ? "probe dead (fault)" : (g_cap_hooked ? "hook armed" : "polling (hook not armed)"));
             return !g_cap_dead;
         }
@@ -710,6 +781,20 @@ namespace
         return lua_result(lua, ok, err);
     }
 
+    // Lua: jump_cancel(sid) -> ok, err (API 32). Clears the armed jump target (CancelJumpTarget). Game thread.
+    int lua_jump_cancel(const LuaMadeSimple::Lua& lua)
+    {
+        bool ok = false;
+        std::wstring err;
+        try
+        {
+            if (!nums(lua, 1)) err = STR("jump_cancel needs 1 number");
+            else ok = ship_jump_cancel(arg_int(lua), err);
+        }
+        catch (...) { ok = false; err = STR("exception"); module_disable(STR("jumpcancel"), STR("lua exception")); }
+        return lua_result(lua, ok, err);
+    }
+
     // Lua: pinned() -> sector id (0 = none)
     int lua_pinned(const LuaMadeSimple::Lua& lua)
     {
@@ -766,6 +851,15 @@ namespace
             }
         }
         catch (...) { module_disable(STR("memwatch"), STR("memwatch_gc_done exception")); }
+        lua.set_integer(0);
+        return 1;
+    }
+
+    // Lua: ghost_tick(ready 0|1) -> 0. Game-thread tick only (main.lua): ghost-dock self-heal (msc_ghostdock.hpp).
+    int lua_ghost_tick(const LuaMadeSimple::Lua& lua)
+    {
+        try { if (nums(lua, 1)) ghost_tick(lua.get_integer(1) != 0); }
+        catch (...) { module_disable(STR("ghostdock"), STR("ghost_tick exception")); }
         lua.set_integer(0);
         return 1;
     }
@@ -1308,38 +1402,134 @@ namespace
         return 1;
     }
 
-    // WHAT: at MSCore Lua start (once): redirect ON unless Mods\MSCore\refund_redirect_off.txt exists (default on, opt-out file); probe log ON when
+    // WHAT: at MSCore Lua start (once): redirect ON only when Mods\MSCore\refund_redirect_on.txt exists (opt-in, old always-on behaviour); probe log ON when
     //       refund_probe.txt exists. The DLL sits in Mods\MSCore\dlls.
-    // WHY: default-on keeps the always-on refund redirect of 0.7.5-0.8.0 (it was briefly opt-in in 0.8.1+); Blueprint Unit and Lua still switch it.
-    void refund_file_switch()
+    // WHY: the redirect must run only while Blueprint Unit builds (player removals must not go into the unit). Default OFF; BPU arms it with
+    //       MSCoreNative_redirect_enable(true) during its builds.
+    // WHAT: Mods\MSCore folder (the DLL sits in Mods\MSCore\dlls). Empty path on fail.
+    mscl::fs::path mod_dir()
     {
         HMODULE hm = nullptr;
         if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                                reinterpret_cast<LPCWSTR>(&kVersion), &hm)) return;
+                                reinterpret_cast<LPCWSTR>(&kVersion), &hm)) return {};
         std::vector<wchar_t> buf(32768);
         const DWORD n = GetModuleFileNameW(hm, buf.data(), static_cast<DWORD>(buf.size()));
-        if (n == 0 || n >= buf.size()) return;
-        const mscl::fs::path dir = mscl::fs::path(std::wstring(buf.data(), n)).parent_path().parent_path();
+        if (n == 0 || n >= buf.size()) return {};
+        return mscl::fs::path(std::wstring(buf.data(), n)).parent_path().parent_path();
+    }
+
+    // WHAT: effective options: Mods\MSCore\config.json (if valid) > old *_off/_on.txt markers > default. Read only.
+    // file_existed / ignored may be null. log=false silences the parse-fail line (Lua reads run often).
+    std::map<std::string, std::string> cfg_load(bool* file_existed, int* ignored, bool log)
+    {
+        const mscl::fs::path dir = mod_dir();
         std::error_code ec;
-        static bool dgOnce = false;   // designer guard: decided once per process (the kill-switch file is read once)
-        if (!dgOnce) { dgOnce = true; if (!mscl::fs::exists(dir / L"designer_guard_off.txt", ec)) dg_install(); }
-        static bool ncOnce = false;   // null-class guard: same, own kill-switch file
-        if (!ncOnce) { ncOnce = true; if (!mscl::fs::exists(dir / L"nullcls_guard_off.txt", ec)) nc_install(); }
-        if (mscl::fs::exists(dir / L"weapons_probe.txt", ec)) g_weapons_probe.store(true);
-        if (mscl::fs::exists(dir / L"debug_probes.txt", ec)) g_probe_log.store(true);
-        if (mscl::fs::exists(dir / L"combat_off.txt", ec)) g_combat_off.store(true);
-        if (mscl::fs::exists(dir / L"threat_off.txt", ec)) g_threat_off.store(true);
-        if (mscl::fs::exists(dir / L"estations_off.txt", ec)) g_est_off.store(true);
-        if (mscl::fs::exists(dir / L"stshield_off.txt", ec)) g_stsh_off.store(true);
-        if (mscl::fs::exists(dir / L"floaters_off.txt", ec)) g_flo_off.store(true);
-        if (mscl::fs::exists(dir / L"ballistics_off.txt", ec)) g_bal_off.store(true);
-        if (mscl::fs::exists(dir / L"strafe_off.txt", ec)) g_strafe_off.store(true);
-        if (mscl::fs::exists(dir / L"memwatch_off.txt", ec)) g_mw_off.store(true);
-        if (mscl::fs::exists(dir / L"memprof_off.txt", ec)) g_mp_off.store(true);
-        if (mscl::fs::exists(dir / L"strafe_probe_on.txt", ec)) g_cap_on.store(true);
-        if (mscl::fs::exists(dir / L"combat_fire_console.txt", ec)) g_fire_console.store(true);
-        if (mscl::fs::exists(dir / L"refund_probe.txt", ec)) ref_set(true);
-        if (!mscl::fs::exists(dir / L"refund_redirect_off.txt", ec)) { ref_set_redirect(true); g_ref.opt_in = true; }
+        const bool existed = !dir.empty() && mscl::fs::exists(dir / L"config.json", ec);
+        CfgDoc doc;
+        const CfgDoc* docp = nullptr;
+        if (existed)
+        {
+            std::string text, err;
+            std::ifstream f(dir / L"config.json", std::ios::binary);
+            bool ok = static_cast<bool>(f);
+            if (ok) { text.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>()); ok = cfg_parse(text, doc, err); }
+            else err = "read failed";
+            if (ok) docp = &doc;
+            else if (log) Output::send<LogLevel::Normal>(STR("[MSCore] CONFIG config.json ignored: {}\n"), widen(err.empty() ? std::string("parse failed") : err));
+        }
+        const auto has = [&dir](const std::string& name) { std::error_code e; return !dir.empty() && mscl::fs::exists(dir / widen(name), e); };
+        std::map<std::string, std::string> eff;
+        const int ign = cfg_effective(docp, has, eff);
+        if (file_existed) *file_existed = existed;
+        if (ignored) *ignored = ign;
+        return eff;
+    }
+
+    // WHAT: first start only (no config.json): writes the full file to config.json.tmp, then renames. One log line on failure. Never overwrites.
+    bool cfg_create(const mscl::fs::path& dir, const std::map<std::string, std::string>& eff)
+    {
+        const mscl::fs::path fin = dir / L"config.json", tmp = dir / L"config.json.tmp";
+        const std::string text = cfg_to_json(eff);
+        {
+            std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
+            f.write(text.data(), static_cast<std::streamsize>(text.size()));
+            f.close();
+            if (!f) { Output::send<LogLevel::Normal>(STR("[MSCore] CONFIG write failed: config.json.tmp\n")); return false; }
+        }
+        std::error_code ec;
+        mscl::fs::rename(tmp, fin, ec);
+        if (ec) { Output::send<LogLevel::Normal>(STR("[MSCore] CONFIG write failed: rename config.json\n")); return false; }
+        std::string back;
+        {
+            std::ifstream f(fin, std::ios::binary);
+            back.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+        }
+        if (!cfg_matches(back, eff)) { Output::send<LogLevel::Normal>(STR("[MSCore] CONFIG write failed: re-read config.json mismatch\n")); return false; }
+        return true;
+    }
+
+    // WHAT: only after a verified config.json write: delete the old option txt files it now holds (markers_to_delete). One log line per failed delete.
+    void cfg_delete_imported(const mscl::fs::path& dir, const std::map<std::string, std::string>& eff)
+    {
+        const auto has = [&dir](const std::string& name) { std::error_code e; return mscl::fs::exists(dir / widen(name), e); };
+        for (const std::string& name : markers_to_delete(eff, has))
+        {
+            std::error_code ec;
+            mscl::fs::remove(dir / widen(name), ec);
+            if (ec) Output::send<LogLevel::Normal>(STR("[MSCore] CONFIG delete failed: {}\n"), widen(name));
+        }
+    }
+
+    void refund_file_switch()
+    {
+        const mscl::fs::path dir = mod_dir();
+        if (dir.empty()) return;
+        bool existed = false;
+        int ignored = 0;
+        const auto eff = cfg_load(&existed, &ignored, true);
+        const auto val = [&eff](const char* k) { auto it = eff.find(k); return it == eff.end() ? std::string() : it->second; };
+        bool created = false;
+        if (!existed) created = cfg_create(dir, eff);
+        if (created) cfg_delete_imported(dir, eff);
+        Output::send<LogLevel::Normal>(STR("[MSCore] CONFIG loaded file={} ignored={}\n"), existed ? STR("existed") : (created ? STR("created") : STR("not-written")), ignored);
+        static bool dgOnce = false;   // designer guard: decided once per process
+        if (!dgOnce) { dgOnce = true; if (val("modules.designer_guard") == "true") dg_install(); }
+        static bool ncOnce = false;   // null-class guard: same
+        if (!ncOnce) { ncOnce = true; if (val("modules.nullcls_guard") == "true") nc_install(); }
+        if (val("dev.weapons_probe") == "true") g_weapons_probe.store(true);
+        if (val("dev.debug_probes") == "true") g_probe_log.store(true);
+        if (val("modules.combat") == "false") g_combat_off.store(true);
+        if (val("modules.threat") == "false") g_threat_off.store(true);
+        if (val("modules.estations") == "false") g_est_off.store(true);
+        if (val("modules.stshield") == "false") g_stsh_off.store(true);
+        if (val("modules.floaters") == "false") g_flo_off.store(true);
+        if (val("modules.ballistics") == "false") g_bal_off.store(true);
+        if (val("modules.strafe") == "false") g_strafe_off.store(true);
+        if (val("modules.memwatch") == "false") g_mw_off.store(true);
+        if (val("modules.memprof") == "false") g_mp_off.store(true);
+        if (val("modules.ghost_dock") == "false") g_gd_off.store(true);
+        if (val("modules.jump_cancel") == "false") g_jc_off.store(true);
+        if (val("modules.ghost_resync") == "false") g_gr_off.store(true);
+        if (val("dev.strafe_probe") == "true") g_cap_on.store(true);
+        if (val("dev.combat_fire_console") == "true") g_fire_console.store(true);
+        if (val("dev.refund_probe") == "true") ref_set(true);
+        if (val("refund_redirect") == "always") { ref_set_redirect(true); g_ref.opt_in = true; }
+    }
+
+    // Lua: option(key) -> bool, value of a config.json key (see cfg_effective). Re-read on every call; unknown key or fault -> false.
+    int lua_option(const LuaMadeSimple::Lua& lua)
+    {
+        bool v = false;
+        try
+        {
+            const std::string key = arg_bytes(lua);
+            const auto eff = cfg_load(nullptr, nullptr, false);
+            auto it = eff.find(key);
+            v = it != eff.end() && it->second == "true";
+        }
+        catch (...) { v = false; }
+        lua.set_bool(v);
+        return 1;
     }
 
     // Lua: designer_guard(bool) -> status string. true installs the Designer IsBlockAvailable null guard (done at start unless
@@ -1496,6 +1686,8 @@ static void register_globals(LuaMadeSimple::Lua& lua, const std::wstring& mod_na
     lua.register_function("MSCoreNative_capture_tick", lua_capture_tick);
     lua.register_function("MSCoreNative_memwatch_tick", lua_memwatch_tick);
     lua.register_function("MSCoreNative_memwatch_gc_done", lua_memwatch_gc_done);
+    lua.register_function("MSCoreNative_ghost_tick", lua_ghost_tick);
+    lua.register_function("MSCoreNative_jump_cancel", lua_jump_cancel);
     lua.register_function("MSCoreNative_check", lua_check);
     lua.register_function("MSCoreNative_loader_status", lua_loader_status);
     lua.register_function("MSCoreNative_scan", lua_scan);
@@ -1518,6 +1710,7 @@ static void register_globals(LuaMadeSimple::Lua& lua, const std::wstring& mod_na
     lua.register_function("MSCoreNative_fleets_read", lua_fleets_read);
     lua.register_function("MSCoreNative_fleet_cmd", lua_fleet_cmd);
     lua.register_function("MSCoreNative_module_disable", lua_module_disable);
+    lua.register_function("MSCoreNative_option", lua_option);
     lua.register_function("MSCoreNative_fleets_probe", lua_fleets_probe);
     lua.register_function("MSCoreNative_rename_dock", lua_rename_dock);
     lua.register_function("MSCoreNative_set_dock_filter", lua_set_dock_filter);
@@ -1565,7 +1758,7 @@ public:
         register_globals(lua, STR("MSCore"));
         try { static bool once = false; if (!once) { once = true; refund_file_switch(); } } catch (...) {}
         // WHAT: one startup line of the capabilities. split and refund offsets resolve on first use, so they are not in it yet.
-        try { static bool caps_once = false; if (!caps_once) { caps_once = true; nat_resolve(); scan_resolve(); rr_resolve(); ships_resolve(); flight_resolve(); repair_resolve(); combat_resolve(); estations_resolve(); stshield_resolve(); floaters_resolve(); threat_resolve(); strafe_resolve(); ballistics_resolve(); world_resolve(); stnames_resolve(); fleets_resolve(); memwatch_resolve(); msc_log(STR("COMPAT CAPS ") + widen(caps_text()) + STR("(split/refund offsets resolve on first use)")); } } catch (...) {}
+        try { static bool caps_once = false; if (!caps_once) { caps_once = true; nat_resolve(); scan_resolve(); rr_resolve(); ships_resolve(); flight_resolve(); repair_resolve(); combat_resolve(); estations_resolve(); stshield_resolve(); floaters_resolve(); threat_resolve(); strafe_resolve(); ballistics_resolve(); world_resolve(); stnames_resolve(); fleets_resolve(); memwatch_resolve(); ghostdock_resolve(); jumpcancel_resolve(); invxfer_resolve(); msc_log(STR("COMPAT CAPS ") + widen(caps_text()) + STR("(split/refund offsets resolve on first use)")); } } catch (...) {}
         // WHAT: memprof install, once, after the file switches are read and the caps rows exist.
         try
         {
@@ -1573,7 +1766,7 @@ public:
             if (!mp_once)
             {
                 mp_once = true;
-                if (g_mp_off.load()) module_disable(STR("memprof"), STR("memprof_off.txt"));
+                if (g_mp_off.load()) module_disable(STR("memprof"), STR("memprof off (config)"));
                 else
                 {
                     std::string why;
@@ -1600,7 +1793,7 @@ extern "C"
     // C API for other native mods (MiningBenchMod). Each call returns 1 on success, 0 on failure; err gets the reason (errlen wide chars).
     // Native ABI counter, separate from the Lua API (MSCore.api in mscore.lua, now 3).
     // MSCore_api: 3 = scan and chunk hold (mining refuses to load below 3 when it needs them); 4 = factory exports below; 5 = add_block, pending, read_block_class (Lua only); 6 = read_docks and the block id column of read_station (Lua only); 7 = MSCore_chunk_hold2 (chunk radius); 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = MSCore_ship_flight, MSCore_ship_set_throttle, MSCore_ship_zero, MSCore_ship_console, MSCore_actor_loc (10 also has MSCore_world_paused); 11 = MSCore_ship_repair, MSCore_ship_repair_need; 12 = station names export (MSCore_stations); 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service). set_dock_filter is a Lua native only (no C export, number unchanged). 17-29: see the list on MSCore_api below.
-    MSCORE_API int MSCore_api() { try { return mscl::kNativeApi; } catch (...) { module_disable(STR("misc"), STR("MSCore_api exception")); return 0; } }   // 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = flight exports; 11 = repair exports; 12 = station names export; 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service); 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range (stub); combat module is on unless Mods\MSCore\combat_off.txt exists; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy (combat module); 21 = MSCore_ship_threat (threat module, on unless Mods\MSCore\threat_off.txt exists); 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick (strafe module, on unless Mods\MSCore\strafe_off.txt exists); 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion (combat module); 25 = MSCore_ship_guns, MSCore_sim_rate (ballistics module, on unless Mods\MSCore\ballistics_off.txt exists); 26 = MSCore_enemy_stations (estations module, on unless Mods\MSCore\estations_off.txt exists); 27 = MSCore_floaters (floaters module, on unless Mods\MSCore\floaters_off.txt exists); 28 = MSCore_chunk_stats (chunk hold counters); 29 = MSCore_station_zones (stshield module, on unless Mods\MSCore\stshield_off.txt exists)
+    MSCORE_API int MSCore_api() { try { return mscl::kNativeApi; } catch (...) { module_disable(STR("misc"), STR("MSCore_api exception")); return 0; } }   // 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = flight exports; 11 = repair exports; 12 = station names export; 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service); 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range (stub); combat module is on unless Mods\MSCore\combat_off.txt exists; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy (combat module); 21 = MSCore_ship_threat (threat module, on unless Mods\MSCore\threat_off.txt exists); 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick (strafe module, on unless Mods\MSCore\strafe_off.txt exists); 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion (combat module); 25 = MSCore_ship_guns, MSCore_sim_rate (ballistics module, on unless Mods\MSCore\ballistics_off.txt exists); 26 = MSCore_enemy_stations (estations module, on unless Mods\MSCore\estations_off.txt exists); 27 = MSCore_floaters (floaters module, on unless Mods\MSCore\floaters_off.txt exists); 28 = MSCore_chunk_stats (chunk hold counters); 29 = MSCore_station_zones (stshield module, on unless Mods\MSCore\stshield_off.txt exists); 30 = MSCore_dock_listed; 31 = MSCore_heal_ship_dock (ghostdock module, on unless Mods\MSCore\ship_ghost_dock_off.txt exists); 32 = MSCore_jump_cancel (jumpcancel module, on unless config.json modules.jump_cancel=false); 33 = MSCore_ship_inv_ids, MSCore_inv_slots (invxfer module, read-only, on)
 
     MSCORE_API int MSCore_add_input(int receiver, void* cmd, wchar_t* err, int errlen)
     {
@@ -1975,6 +2168,11 @@ extern "C"
         catch (...) { module_disable(STR("stations"), STR("dock_kind exception")); return -1; }
     }
 
+    // dock listed (API 30): 1 parent station lists the dock, 0 parent loaded and does not (removed dock), -1 unknown, -2 stations module off.
+    MSCORE_API int MSCore_dock_listed(void* dock)
+    { try { if (!module_ok(STR("stations"))) return -2; return dock_listed_read(static_cast<UObject*>(dock)); }
+      catch (...) { module_disable(STR("stations"), STR("dock_listed exception")); return -1; } }
+
     // presence debounce (API 15): pure, no game access. read 1 present, 0 absent, -1 unknown. Returns the listed flag (1 / 0); bad_out (may be null) gets the absent count (0..3).
     MSCORE_API int MSCore_presence_step(int bad_n, int listed, int read, int* bad_out)
     {
@@ -2070,6 +2268,70 @@ extern "C"
     MSCORE_API int MSCore_ship_repair(int sid, int count, int creative, wchar_t* err, int errlen)
     {
         return export_call([&](std::wstring& e) { return ship_repair(sid, count, creative != 0, e); }, err, errlen, STR("repair"));
+    }
+
+    // ghost dock heal (API 31, on unless Mods\MSCore\ship_ghost_dock_off.txt exists): ship sid has DockID>0 but no live Dock object: detach the actor from its station parent (KeepWorld) and set DockID 0. msg gets one line. 1 healed, 0 clean, -1 ship gone/fault, -2 module off, -3 docks not loaded, -4 detach fn missing, -5 detach did not clear parent, -6 ship actor not loaded, -7 needed prop unreadable, -8 detach rule param missing. Also (API 32 build): DockID <= 0 with a dead Dock, not undocking, actor attached: detach, then move the actor to the sim position when > 50 m away (config.json modules.ghost_resync, default on); -9 resync move failed. Game thread.
+    MSCORE_API int MSCore_heal_ship_dock(int sid, wchar_t* msg, int n)
+    {
+        try
+        {
+            if (!ghostdock_enabled()) { copy_err(STR("ghostdock off"), msg, n); return -2; }
+            std::set<int> ids;
+            if (!gd_dock_ids(ids)) { module_disable(STR("ghostdock"), STR("dock list fault")); copy_err(STR("dock list fault"), msg, n); return -1; }
+            std::wstring m; const int r = gd_heal_one(sid, ids, false, m); copy_err(m, msg, n); return r;
+        }
+        catch (...) { module_disable(STR("ghostdock"), STR("heal exception")); return -1; }
+    }
+
+    // jump-target cancel (API 32, on unless config.json modules.jump_cancel=false / Mods\MSCore\jump_cancel_off.txt): sends ShipTeleportInput type 51 with bClearTarget=1, bSetTarget=0, current Location/chunk/system, so the armed jump target of ship sid is cleared and the throttle unfreezes. 1 sent, 0 failed (err says why), -2 module off (kill switch, selftest failed or fault). Game thread.
+    MSCORE_API int MSCore_jump_cancel(int sid, wchar_t* err, int errlen)
+    {
+        try
+        {
+            if (!jumpcancel_enabled()) { copy_err(STR("jump_cancel module off"), err, errlen); return -2; }
+            std::wstring e;
+            const bool ok = ship_jump_cancel(sid, e);
+            copy_err(e, err, errlen);
+            return ok ? 1 : (jumpcancel_enabled() ? 0 : -2);
+        }
+        catch (...) { module_disable(STR("jumpcancel"), STR("jump_cancel exception")); return -2; }
+    }
+
+    // inventory ids of ship sid (API 33, invxfer module, read-only): out[4] = cargo, WarpDrive, Blueprint Unit, player inventory ids (0 = unknown).
+    // 1 read, 0 ship not found, -1 fault or unreadable out, -2 module off. Sends nothing. Selfcheck ships.invxfer. Game thread.
+    MSCORE_API int MSCore_ship_inv_ids(int sid, int* out)
+    {
+        try
+        {
+            if (!out) return -1;
+            if (!module_ok(STR("invxfer")) || !invxfer_check()) return -2;
+            int ids[4] = {0, 0, 0, 0};
+            bool found = false;
+            if (!seh_run([&] { found = ship_inv_ids(sid, ids); })) { module_disable(STR("invxfer"), STR("ship_inv_ids fault")); return -1; }
+            if (!found) return 0;
+            for (int i = 0; i < 4; ++i) out[i] = ids[i];
+            return 1;
+        }
+        catch (...) { module_disable(STR("invxfer"), STR("ship_inv_ids exception")); return -1; }
+    }
+
+    // non-empty slots of live Inventory inv_id (API 33, invxfer module, read-only): buf gets lines "slot\titem\tqty\n" (slot 0-based), wide chars, NUL-terminated.
+    // returns the row count (>= 0), -1 no such inventory or fault, -2 module off, -3 buffer too small or buf null. Sends nothing. Game thread.
+    MSCORE_API int MSCore_inv_slots(int inv_id, wchar_t* buf, int buflen)
+    {
+        try
+        {
+            if (!buf || buflen <= 0) return -3;
+            if (!module_ok(STR("invxfer")) || !invxfer_check()) return -2;
+            std::wstring text;
+            int rows = -1;
+            if (!seh_run([&] { rows = inv_slots_text(inv_id, text); })) { module_disable(STR("invxfer"), STR("inv_slots fault")); return -1; }
+            if (rows < 0) return -1;
+            if (static_cast<int>(text.size()) + 1 > buflen) return -3;
+            wcscpy_s(buf, static_cast<size_t>(buflen), text.c_str());
+            return rows;
+        }
+        catch (...) { module_disable(STR("invxfer"), STR("inv_slots exception")); return -1; }
     }
 
     // repair items needed to fully repair ship sid: ceil((GetTotalHull - GetCurrentHull) / 10). 0 full, -1 unreadable or exception, -2 repair module off.
