@@ -8,7 +8,7 @@ nav_order: 3
 
 The native part is `MSCore.dll`, installed as `ue4ss\Mods\MSCore\dlls\main.dll`. It exports C functions that other native mods (C++ UE4SS mods) can call with `GetProcAddress`.
 
-**Native API version: 29.** `MSCore_api()` returns `29`. This counter is separate from the Lua API version (3). Check it before you use the other exports. Version 3 added `MSCore_scan`, `MSCore_chunk_hold`, `MSCore_chunk_release` and `MSCore_chunk_ready`. A mod that needs them refuses to load below 3. Version 4 added the factory exports `MSCore_send_typed` to `MSCore_inv_move` (see the API 4 section). A mod that needs them checks `MSCore_api() >= 4`. Version 5 added the station block natives (`add_block`, `remove_block`, `pending`, `read_block_class`). They are Lua only, so there is no new C export in version 5 (see the API 5 section). Version 6 added `read_docks` (Lua only), the block id column of `read_station`, and its 9th column `mids` (child MachineIDs of each block, comma-separated; see `msc_station.hpp`). Version 7 added `MSCore_chunk_hold2` (radius 0 or 1; see the table row below). Version 8 added `MSCore_class` and `MSCore_scan_rocks`. Version 9 added `MSCore_ship_shields`. Version 10 added the flight exports (see the API 10 section). Version 11 added `MSCore_ship_repair` and `MSCore_ship_repair_need` (API 11 section). Version 12 added `MSCore_stations` (API 12 section). Version 13 added `MSCore_fleet_tags` and `MSCore_fleet_ships` (API 13 section). Version 14 added `MSCore_ship_hull` (API 14 section). Version 15 added `MSCore_ship_mining_caps` and `MSCore_presence_step` (API 15 section). Version 16 added the rock registry exports `MSCore_rockreg_*` (API 16 section). Version 17 added `MSCore_ship_caps` (API 17 section). Version 18 added `MSCore_enemies_near`, `MSCore_ship_fire` and `MSCore_ship_weapon_range` (API 18 section). Version 19 added `MSCore_dock_kind` (API 19 section). Version 20 added `MSCore_spawn_practice_enemy`. Version 21 added `MSCore_ship_threat`. Version 22 added `MSCore_ship_strafe`, `MSCore_ship_strafe_zero` and `MSCore_strafe_tick`. Version 23 added `MSCore_enemy_velocity` and `MSCore_enemy_aim`. Version 24 added `MSCore_enemy_motion`. Version 25 added `MSCore_ship_guns` and `MSCore_sim_rate`. Version 26 added `MSCore_enemy_stations`. Version 27 added `MSCore_floaters`. Version 28 added `MSCore_chunk_stats` (distinct held chunks and owners). Version 29 added `MSCore_station_zones` (API 29 section).
+**Native API version: 33.** `MSCore_api()` returns `33`. This counter is separate from the Lua API version (3). Check it before you use the other exports. Version 3 added `MSCore_scan`, `MSCore_chunk_hold`, `MSCore_chunk_release` and `MSCore_chunk_ready`. A mod that needs them refuses to load below 3. Version 4 added the factory exports `MSCore_send_typed` to `MSCore_inv_move` (see the API 4 section). A mod that needs them checks `MSCore_api() >= 4`. Version 5 added the station block natives (`add_block`, `remove_block`, `pending`, `read_block_class`). They are Lua only, so there is no new C export in version 5 (see the API 5 section). Version 6 added `read_docks` (Lua only), the block id column of `read_station`, and its 9th column `mids` (child MachineIDs of each block, comma-separated; see `msc_station.hpp`). Version 7 added `MSCore_chunk_hold2` (radius 0 or 1; see the table row below). Version 8 added `MSCore_class` and `MSCore_scan_rocks`. Version 9 added `MSCore_ship_shields`. Version 10 added the flight exports (see the API 10 section). Version 11 added `MSCore_ship_repair` and `MSCore_ship_repair_need` (API 11 section). Version 12 added `MSCore_stations` (API 12 section). Version 13 added `MSCore_fleet_tags` and `MSCore_fleet_ships` (API 13 section). Version 14 added `MSCore_ship_hull` (API 14 section). Version 15 added `MSCore_ship_mining_caps` and `MSCore_presence_step` (API 15 section). Version 16 added the rock registry exports `MSCore_rockreg_*` (API 16 section). Version 17 added `MSCore_ship_caps` (API 17 section). Version 18 added `MSCore_enemies_near`, `MSCore_ship_fire` and `MSCore_ship_weapon_range` (API 18 section). Version 19 added `MSCore_dock_kind` (API 19 section). Version 20 added `MSCore_spawn_practice_enemy`. Version 21 added `MSCore_ship_threat`. Version 22 added `MSCore_ship_strafe`, `MSCore_ship_strafe_zero` and `MSCore_strafe_tick`. Version 23 added `MSCore_enemy_velocity` and `MSCore_enemy_aim`. Version 24 added `MSCore_enemy_motion`. Version 25 added `MSCore_ship_guns` and `MSCore_sim_rate`. Version 26 added `MSCore_enemy_stations`. Version 27 added `MSCore_floaters`. Version 28 added `MSCore_chunk_stats` (distinct held chunks and owners). Version 29 added `MSCore_station_zones` (API 29 section). Version 33 added `MSCore_ship_inv_ids` and `MSCore_inv_slots` (API 33 section).
 
 Conventions: all exports use the C calling convention and are declared `extern "C"`. Pointers are game `UObject*` values as `void*`. Chunk and location arrays hold 3 `long long` values in `X, Y, Z` order.
 
@@ -18,7 +18,7 @@ Every export, in the order of the groups below. Args are listed without the func
 
 | Export | Args | Returns | What it does | Status |
 |---|---|---|---|---|
-| `MSCore_api` | `void` | `int` (`28`) | Native API version. Check it first. | Not verified in game |
+| `MSCore_api` | `void` | `int` (`33`) | Native API version. Check it first. | Not verified in game |
 | `MSCore_add_input` | `int receiver, void* cmd, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sends `DMSPlayerController.AddInputCommand`. `receiver` = ship id. `cmd` = live input command UObject. Does not apply the ShipMovementInputCommand type id fix that `cmd.send` applies. | In game (MiningBench) |
 | `MSCore_view_send` | `int cid, long long yaw_raw, long long pitch_raw, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sets the view offset. `cid` = PilotConsole ID. `yaw_raw` and `pitch_raw` are raw values, 65536 per degree. | In game (MiningBench) |
 | `MSCore_throttle` | `int sid, int delta, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sends one ShipMovementInputCommand with `DeltaThrottle = delta`. `sid` = ship id. | In game (MiningBench) |
@@ -225,6 +225,33 @@ The combat module is ON by default. It is OFF only while the file `Mods\MSCore\c
 | Export | Args | Returns | Notes |
 |---|---|---|---|
 | `MSCore_dock_kind` | `void* dock` | `int` | `1` industrial, `0` normal, `-1` unknown, `-2` stations module off. Rule in `cpp\MSCore\msc_dockkind.hpp`. Selfcheck `stations.dock_kind`. |
+
+## API 33: inventory ids and slots (invxfer module, read-only, on unless its kill switch is set)
+
+| Export | Args | Returns | Notes |
+|---|---|---|---|
+| `MSCore_ship_inv_ids` | `int sid, int* out` (`out[4]`) | `int` | `out` = cargo inventory id (`ship.InventoryID`), WarpDrive inventory id (`ship.WarpDrive.InventoryID`), Blueprint Unit inventory id (lowest-id `BP_BPUnitStoreObj_01`, `0` when none), player inventory id (`DMSPlayerObject.Inventory`). `0` = unknown. Returns `1` read, `0` ship not found, `-1` fault or null `out`, `-2` module off. Read-only, sends nothing. Selfcheck `ships.invxfer`. Not verified in game. |
+| `MSCore_inv_slots` | `int inv_id, wchar_t* buf, int buflen` | `int` | Non-empty slots of one live Inventory. `buf` gets lines `slot\titem\tqty\n` (slot 0-based), wide chars, NUL-terminated. Returns the row count (>= 0), `-1` no such inventory or fault, `-2` module off, `-3` buffer too small or null. Read-only. Not verified in game. |
+
+Moves use `MSCore_inv_move_to` (API 4 section, receiver = player object id). API 33 adds no write export. The game's TRANSFER action (`2`) moves a whole slot and has no amount field, so an exact amount needs the TAKE / PLACE_SINGLE sequence (untested).
+
+## API 32: jump cancel (on unless config.json modules.jump_cancel is false)
+
+| Export | Args | Returns | Notes |
+|---|---|---|---|
+| `MSCore_jump_cancel` | `int sid, wchar_t* err, int errlen` | `int` | Clears the armed jump target of ship `sid` (ShipTeleportInput type 51, bClearTarget, CancelJumpTarget). Location, chunk and system are the ship's current values. Quat is the ship's current quat (read before the send), not identity. `1` sent, `0` failed (`err` says why), `-2` module off (kill switch, selftest failed or fault). Game thread. Selfcheck `ships.jumpcancel`. |
+
+## API 31: ghost dock heal (on unless Mods\MSCore\ship_ghost_dock_off.txt exists)
+
+| Export | Args | Returns | Notes |
+|---|---|---|---|
+| `MSCore_heal_ship_dock` | `int sid, wchar_t* msg, int n` | `int` | Ship has DockID > 0, no live Dock object with that id, no live Dock prop, not undocking: detach the actor from its attach parent (KeepWorld) and set DockID 0. `1` healed, `0` clean, `-1` ship gone or fault, `-2` module off, `-3` docks not loaded, `-4` detach function missing, `-5` detach did not clear parent, `-6` ship actor not loaded, `-7` needed prop unreadable, `-8` detach rule param missing, `-9` resync move failed. Also heals the undocked ghost (DockID <= 0, dead Dock, not undocking, actor attached): detach, then move the actor to the sim position when > 50 m away (`modules.ghost_resync`). `msg` gets one line. Game thread. Selfcheck `ships.ghostdock`. |
+
+## API 30: dock listed
+
+| Export | Args | Returns | Notes |
+|---|---|---|---|
+| `MSCore_dock_listed` | `void* dock` | `int` | `1` parent station's Docks lists it, `0` parent loaded and does not (removed dock, still in memory), `-1` unknown, `-2` stations module off. Selfcheck `stations.dock_listed`. |
 
 ## API 27: floaters (on unless Mods\MSCore\floaters_off.txt exists)
 

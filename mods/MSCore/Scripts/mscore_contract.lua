@@ -44,4 +44,5 @@ C.holo_ttl, C.holo_per_window, C.holo_window, C.items_refresh = 30, 2, 0.25, 30
 C.holo_refresh = false
 C.holo_debug = false
 C.blocks = { registry = "BuildingBlockRegistry", research_class = "ResearchTechnology", research_dir = "/Game/Data/Research/", category = "Functional Blocks" }
+C.body = { character = "DMSCharacter", env_prop = "LocalEnv", loc_prop = "LocalLocation", set_fn = "SetCharacterLocation", station_loc = "Location", station_quat = "Quat", station_chunk = "ChunkLocation", pawn_prop = "Pawn", cam_fn = "K2_GetActorLocation", coop_fn = "IsSinglePlayer", gate_key = "dev.eval" }
 return C

@@ -18,4 +18,5 @@ jobs:
         run: |
           lua5.4 mods/MSCore/tests/test_blocks_contract.lua
           lua5.4 mods/MSCore/tests/test_widgets.lua
+          lua5.4 mods/MSCore/tests/test_body.lua
           python3 -I tests/test_class_contract.py

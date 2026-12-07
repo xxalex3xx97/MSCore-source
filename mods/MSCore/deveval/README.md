@@ -5,14 +5,14 @@ Code: `mods/MSCore/Scripts/deveval.lua`, loaded from `Scripts/main.lua` via `pca
 Usage: `USAGE.txt`. Examples: `examples/`.
 
 ## Gate (OFF for normal players)
-- Active only when `Mods/MSCore/deveval_on.txt` exists (checked at load and every poll; deleting it stops polling, timers and hook loggers).
-- `Mods/MSCore/deveval_off.txt` = kill switch, wins over the on-marker.
+- Active only when `dev.eval` is `true` in `Mods/MSCore/config.json` (checked at load and every poll; setting it to `false` stops polling, timers and hook loggers). The old `Mods/MSCore/deveval_on.txt` marker is imported ONCE, on the first start, into config.json and deleted; a marker created later does nothing.
+- `dev.eval` `false` in config.json = kill switch (an old `deveval_off.txt` is imported the same way, once).
 - The marker is NOT in the repo and never ships; the installer creates it only for dev sessions. No network sockets.
 - Hook loggers cannot be removed at runtime safely (UnregisterHook crashed the game): `unhook` only disables them; they are gone on restart/hot reload.
 
 ## Installer (dev session)
 1. Copy `mods/MSCore/Scripts/*.lua` to live `Mods/MSCore/Scripts/` and `mods/MSCore/deveval/` to `Mods/MSCore/deveval/` (create empty `eval_in/` and `eval_out/`; the mod also tries to create them).
-2. Create `Mods/MSCore/deveval_on.txt` (empty). No mods.txt/enabled.txt change: it is part of MSCore (already enabled).
+2. Set `"dev": {"eval": true}` in `Mods/MSCore/config.json`. No mods.txt/enabled.txt change: it is part of MSCore (already enabled).
 
 ## Hot reload (Lua changes without a game restart)
 - Live `ue4ss/UE4SS-settings.ini`: `EnableHotReloadSystem = 1`, `HotReloadKey = R` (CTRL is always required) => **Ctrl+R** reloads all Lua mods.

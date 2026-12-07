@@ -5,6 +5,16 @@ nav_order: 6
 
 # Changelog
 
+## 0.10.0 - config.json, dock list, ghost-dock heal, jump cancel
+- **Changed:** options live in `Mods\MSCore\config.json` (module switches `modules.<name>`, `refund_redirect`, and the developer switches). MSCore creates it on the first start. The old empty `.txt` switches (for example `combat_off.txt`) are imported ONCE, on that first start, into config.json, and deleted after the file is verified. After that config.json is the only source: a marker file created later does nothing while config.json holds its key. A missing key means the default. A bad config.json is logged once and the defaults apply.
+- **Changed:** downgrading to 0.9.x loses the options stored in config.json.
+- **Changed:** the refund redirect is OFF by default again (0.9.7 turned it on). Blueprint Unit turns it on only while it builds. Opt in permanently with `"refund_redirect": "always"` in config.json.
+- **New:** API 30 `MSCore_dock_listed(dock)`: 1 when the dock's parent station still lists it, 0 when it does not (removed dock), -1 unknown. Fleet drops removed docks.
+- **New:** API 31 `MSCore_heal_ship_dock(sid, msg, n)`: heals a ghost dock (stale dock id). It also covers an undocked ghost: detaches it from the station actor and resyncs the actor to the sim position. Ghost resync verified live on ship 65281 (moved to sim, 0.0 m).
+- **New:** API 32 `MSCore_jump_cancel(sid, err, errlen)`: clears an armed jump target. Fleet uses it. Opt out with `modules.jump_cancel` false.
+- **New:** API 33 read-only ship and unit inventory ids and slots (`MSCore_ship_inv_ids`, `MSCore_inv_slots`). No command is sent. Verified live: cargo, warp and unit ids read.
+- **Known limit:** a ship that loads attached to a station (parented sim-side) can still fail to dock.
+
 ## 0.9.9 - Memory growth fix (memwatch, memprof, memfix)
 - **Fixed:** large RAM growth in long sessions. Niagara CPU particle buffers are now capped at 65536 particles per emitter, once per world (`memfix`). Verified in game: working set about 1.6 GB (was up to 16 GB). Opt out with `Mods\MSCore\memfix_off.txt`.
 - **New:** `memwatch` writes a `MEM` line to the log and runs a guarded GC. Opt out with `Mods\MSCore\memwatch_off.txt`.

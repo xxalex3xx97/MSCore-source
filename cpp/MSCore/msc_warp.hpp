@@ -12,6 +12,10 @@
 
 namespace
 {
+    // defined in msc_flight.hpp (included after this file in dllmain.cpp)
+    UObject* flight_ship(int sid);
+    bool quat4(UObject* o, double q[4]);
+
     // WHAT: chunk location of o (GetChunkLocation, else the ChunkLocation property) into c[3]. false when missing.
     bool get_chunk(UObject* o, int64_t c[3])
     {
@@ -89,8 +93,17 @@ namespace
 
     // WHAT: one warp to ship sid: optional SetPilotingInput on (wrap), ShipTeleportInput (NewLocation = arr, NewChunkLocation = ch,
     //       NewSolarSystem = sys, bSetTarget = set_target), optional SetPilotingInput off. The piloting receiver is the player controller id. false with err on failure.
-    bool warp_send(int sid, int sys, const int64_t ch[3], const int64_t arr[3], bool wrap, std::wstring& err, bool set_target = false)
+    bool warp_send(int sid, int sys, const int64_t ch[3], const int64_t arr[3], bool wrap, std::wstring& err, bool set_target = false, bool clear_target = false)
     {
+        // quat: identity (W=65536) for the warp; clear_target sends the ship's current quat (quat4 = raw / 65536, so raw = q * 65536 exactly)
+        int64_t quat[4] = {65536, 0, 0, 0};
+        if (clear_target)
+        {
+            UObject* ship = flight_ship(sid);
+            double q[4] = {0, 0, 0, 0};
+            if (!ship || !quat4(ship, q)) { err = STR("ship quat unreadable"); return false; }
+            for (int i = 0; i < 4; ++i) quat[i] = static_cast<int64_t>(q[i] * 65536.0);
+        }
         int recv = 0, cid = 0;
         if (wrap)
         {
@@ -107,7 +120,7 @@ namespace
             struct Fld { const TCHAR* nm; std::initializer_list<std::pair<const TCHAR*, int64_t>> kv; };
             const Fld flds[] = {
                 {STR("Location"), {{STR("X"), arr[0]}, {STR("Y"), arr[1]}, {STR("Z"), arr[2]}}},
-                {STR("Quat"), {{STR("W"), 65536}, {STR("X"), 0}, {STR("Y"), 0}, {STR("Z"), 0}}},
+                {STR("Quat"), {{STR("W"), quat[0]}, {STR("X"), quat[1]}, {STR("Y"), quat[2]}, {STR("Z"), quat[3]}}},
                 {STR("ChunkLocation"), {{STR("X"), ch[0]}, {STR("Y"), ch[1]}, {STR("Z"), ch[2]}}}};
             for (const Fld& fl : flds)
             {
@@ -122,6 +135,7 @@ namespace
             return set_prm(f, b, STR("SolarSystemID"), &sys, sizeof(sys));
         }, err);
         if (tp && set_target) set_bool_prop(tp, STR("bSetTarget"), true);   // probe: bSetTarget=1 only sets the ship's jump target, no teleport
+        if (tp && clear_target && !(set_bool_prop(tp, STR("bSetTarget"), false) && set_bool_prop(tp, STR("bClearTarget"), true))) { err = STR("bClearTarget/bSetTarget not settable"); return false; }   // CancelJumpTarget: same type id 51; Location/chunk = ship's current values, so no move
         if (!tp || !add_input(sid, tp, err)) return false;
         if (wrap)
         {

@@ -159,7 +159,15 @@ function M.run(MSCore)
         if tostring(detail):find("^killed") then return "BROKEN", detail end
         return "SKIP", detail
     end)
-    check("rocks.caps", function() local c = MSCore.caps().rocks return yes(c == "ok", tostring(c)) end)
+    check("body.contract", function()
+        local B = MSCore.body
+        if not (B and B.selftest and B.caps) then return "BROKEN", "body API missing in mscore_body" end
+        local allok, detail = B.selftest()
+        if allok then return "OK", detail .. " caps=" .. B.caps() end
+        if tostring(detail):find("^off:error") then return "BROKEN", detail end
+        return "SKIP", detail
+    end)
+    check("rocks.caps",function() local c = MSCore.caps().rocks return yes(c == "ok", tostring(c)) end)
     check("native.check_offsets", function()
         local N = MSCore.native if not N then return "BROKEN", "native DLL not loaded" end
         local ok, d = N.check_offsets()
@@ -243,8 +251,10 @@ function M.run(MSCore)
         check("world." .. n, nativeCheck(n))
     end
     check("ships.mining_caps", nativeCheck("mining_caps"))   -- API 15, C++ check_one "mining_caps" (first live ship)
+    check("ships.invxfer", nativeCheck("invxfer"))   -- API 33, C++ check_one "invxfer" (module invxfer)
     check("ships.ship_caps", nativeCheck("ship_caps"))   -- API 17
     check("stations.dock_kind", nativeCheck("dock_kind"))   -- API 19
+    check("stations.dock_listed", nativeCheck("dock_listed"))   -- API 30
     check("ships.threat", nativeCheck("threat"))   -- API 21
     check("ships.strafe", nativeCheck("strafe"))   -- API 22
     check("ships.ballistics", nativeCheck("ballistics"))   -- API 25
@@ -254,12 +264,14 @@ function M.run(MSCore)
     check("deveval", function()
         local D = MSCore.deveval
         if not D then return "SKIP", "module not loaded" end
-        if not D.enabled then return "SKIP", "disabled (no Mods/MSCore/deveval_on.txt or deveval_off.txt present)" end
+        if not D.enabled then return "SKIP", "disabled (config.json dev.eval is false)" end
         return "OK", "loaded, enabled, polls=" .. D.polls .. " runs=" .. D.runs
     end)
     check("ships.memwatch", nativeCheck("memwatch"))   -- memwatch phase 1
+    check("ships.ghostdock", nativeCheck("ghostdock"))   -- API 31
+    check("ships.jumpcancel", nativeCheck("jumpcancel"))   -- API 32 (read-only, sends nothing)
     check("ships.memprof", nativeCheck("memprof"))   -- memprof phase 2
-    check("ships.capture", nativeCheck("capture"))   -- probe, SKIP unless strafe_probe_on.txt
+    check("ships.capture", nativeCheck("capture"))   -- probe, SKIP unless dev.strafe_probe
     check("fleets.list", function()
         if not MSCore.fleets then return "BROKEN", "MSCore.fleets missing" end
         local l, why = MSCore.fleets.list()

@@ -1,7 +1,7 @@
 -- MSCore: shared helpers for Main Sequence UE4SS Lua mods. API v3. Read-only unless a command function is called.
 -- Each UE4SS mod has its own Lua state: a consumer require()s its own copy of this file.
--- api = Lua module API (MSCore.require / MSCore.api). Separate counter from the native ABI (MSCore_api() in dllmain.cpp, now 29: 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy; 21 = MSCore_ship_threat; 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick; 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion; 25 = MSCore_ship_guns, MSCore_sim_rate; 26 = MSCore_enemy_stations; 27 = MSCore_floaters; 28 = MSCore_chunk_stats; 29 = MSCore_station_zones).
-local MSCore = { api = 3, version = "0.9.9", verified_build = 149347840 }
+-- api = Lua module API (MSCore.require / MSCore.api). Separate counter from the native ABI (MSCore_api() in dllmain.cpp, now 33: 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy; 21 = MSCore_ship_threat; 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick; 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion; 25 = MSCore_ship_guns, MSCore_sim_rate; 26 = MSCore_enemy_stations; 27 = MSCore_floaters; 28 = MSCore_chunk_stats; 29 = MSCore_station_zones; 30 = MSCore_dock_listed; 31 = MSCore_heal_ship_dock; 32 = MSCore_jump_cancel; 33 = MSCore_ship_inv_ids, MSCore_inv_slots).
+local MSCore = { api = 3, version = "0.10.0", verified_build = 149347840 }
 -- C++ part (Mods/MSCore/dlls/main.dll) registers MSCoreNative_* globals before this file runs; nil if the DLL is not installed
 -- wrapper: calls the MSCoreNative_* global at call time; nil when the DLL does not provide it
 local function nat(name) return function(...) local f = _G[name] if f then return f(...) end return nil end end
@@ -12,7 +12,7 @@ MSCore.native = rawget(_G, "MSCoreNative_version") and {
     new_order = _G.MSCoreNative_new_order, update_order = _G.MSCoreNative_update_order, delete_order = _G.MSCoreNative_delete_order,
     autopilot = _G.MSCoreNative_autopilot, skip_to = _G.MSCoreNative_skip_to, filter_send = _G.MSCoreNative_filter_send,
     warp_send = _G.MSCoreNative_warp_send, pinned = _G.MSCoreNative_pinned, pin_ensure = _G.MSCoreNative_pin_ensure, capture_tick = _G.MSCoreNative_capture_tick,
-    memwatch_tick = _G.MSCoreNative_memwatch_tick, memwatch_gc_done = _G.MSCoreNative_memwatch_gc_done,
+    memwatch_tick = _G.MSCoreNative_memwatch_tick, memwatch_gc_done = _G.MSCoreNative_memwatch_gc_done, ghost_tick = _G.MSCoreNative_ghost_tick, jump_cancel = _G.MSCoreNative_jump_cancel,
     check = _G.MSCoreNative_check, loader_status = _G.MSCoreNative_loader_status,
     scan = _G.MSCoreNative_scan, chunk_hold = _G.MSCoreNative_chunk_hold, chunk_release = _G.MSCoreNative_chunk_release,
     refund_enable = nat("MSCoreNative_refund_enable"), redirect_enable = nat("MSCoreNative_redirect_enable"),
@@ -1025,6 +1025,7 @@ load_optional("mscore_fleets", function(mod, M) mod.install(M) end)
 load_optional("mscore_blocks", function(mod, M) mod.install(M) end)
 load_optional("mscore_designer", function(mod, M) mod.install(M) end)
 load_optional("mscore_nullcls", function(mod, M) mod.install(M) end)
+load_optional("mscore_body", function(mod, M) mod.install(M) end)
 
 ---------------------------------------------------------------- hook (never throws)
 -- hook(logical_name, fn_path, callback [, post_callback]) -> true | false. A failed RegisterHook logs one COMPAT line
@@ -1054,6 +1055,7 @@ function MSCore.caps()
     t.nullcls_guard = MSCore.nullcls and MSCore.nullcls.caps() or "off:missing"
     t.fleets = MSCore.fleets and MSCore.fleets.caps() or "off:missing"
     t.fleets_write = MSCore.fleets and MSCore.fleets.write_caps() or "off:missing"
+    t.body_teleport = MSCore.body and MSCore.body.caps() or "off:missing"
     t.rocks = rocksOff and ("off:" .. rocksOff) or nativeCap("rocks")
     return t
 end
@@ -1076,6 +1078,7 @@ function MSCore.module_disable(name, why)
         return true
     end
     if name == "scan" or name == "rocks" then rocksOff = tostring(why or "disabled"); print("[MSCore] COMPAT CAPS rocks=off:" .. rocksOff .. " (runtime)\n") return true end
+    if name == "body_teleport" and MSCore.body then pcall(MSCore.body.disable, why or "disabled") return true end
     return false
 end
 
