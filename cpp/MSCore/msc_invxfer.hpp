@@ -49,7 +49,7 @@ namespace
     int unit_inv_id()
     {
         std::vector<UObject*> v;
-        UObjectGlobals::FindAllOf(STR("BP_BPUnitStoreObj_01"), v);
+        UObjectGlobals::FindAllOf(STR("BP_BPUnitStoreObj_01_C"), v);
         UObject* best = nullptr;
         int bid = 0x7fffffff;
         for (UObject* c : v)
