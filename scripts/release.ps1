@@ -3,7 +3,7 @@
 # Reads game files from the installed copy (read-only). Usage: powershell -File scripts\release.ps1 -Version 0.7.6
 # Env overrides: MS_GAME_DIR (game root), MS_UE4SS_ROOT (RE-UE4SS source tree, same as build.ps1).
 # MS_UE4SS_ROOT: build.ps1 compiles MSCore.dll into that tree. If the dev probe build shares the default tree
-#   (F:\mscore-build\RE-UE4SS-v4), set MS_UE4SS_ROOT to an isolated mirror (e.g. F:\mscore-build\RE-UE4SS-v4) first. Default is the UE4SS v4 tree.
+#   (F:\MSDemoMods\build\RE-UE4SS), set MS_UE4SS_ROOT to an isolated mirror (e.g. F:\mscore-build\RE-UE4SS-v4) first. Default is the UE4SS v4 tree.
 # Dry run: there is no -DryRun switch. The script never publishes, tags, uploads or copies zips anywhere.
 #   It writes only: the RE-UE4SS build tree (build.ps1), build\MSCoreManager.exe (build-manager.ps1),
 #   build\release\<Version>\ (zips, manifest.txt, exe), and a temp dir that is removed at the end. Safe to run.
