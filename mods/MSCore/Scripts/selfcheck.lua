@@ -159,7 +159,15 @@ function M.run(MSCore)
         if tostring(detail):find("^killed") then return "BROKEN", detail end
         return "SKIP", detail
     end)
-    check("rocks.caps", function() local c = MSCore.caps().rocks return yes(c == "ok", tostring(c)) end)
+    check("body.contract", function()
+        local B = MSCore.body
+        if not (B and B.selftest and B.caps) then return "BROKEN", "body API missing in mscore_body" end
+        local allok, detail = B.selftest()
+        if allok then return "OK", detail .. " caps=" .. B.caps() end
+        if tostring(detail):find("^off:error") then return "BROKEN", detail end
+        return "SKIP", detail
+    end)
+    check("rocks.caps",function() local c = MSCore.caps().rocks return yes(c == "ok", tostring(c)) end)
     check("native.check_offsets", function()
         local N = MSCore.native if not N then return "BROKEN", "native DLL not loaded" end
         local ok, d = N.check_offsets()

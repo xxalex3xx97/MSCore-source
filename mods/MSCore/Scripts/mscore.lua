@@ -1025,6 +1025,7 @@ load_optional("mscore_fleets", function(mod, M) mod.install(M) end)
 load_optional("mscore_blocks", function(mod, M) mod.install(M) end)
 load_optional("mscore_designer", function(mod, M) mod.install(M) end)
 load_optional("mscore_nullcls", function(mod, M) mod.install(M) end)
+load_optional("mscore_body", function(mod, M) mod.install(M) end)
 
 ---------------------------------------------------------------- hook (never throws)
 -- hook(logical_name, fn_path, callback [, post_callback]) -> true | false. A failed RegisterHook logs one COMPAT line
@@ -1054,6 +1055,7 @@ function MSCore.caps()
     t.nullcls_guard = MSCore.nullcls and MSCore.nullcls.caps() or "off:missing"
     t.fleets = MSCore.fleets and MSCore.fleets.caps() or "off:missing"
     t.fleets_write = MSCore.fleets and MSCore.fleets.write_caps() or "off:missing"
+    t.body_teleport = MSCore.body and MSCore.body.caps() or "off:missing"
     t.rocks = rocksOff and ("off:" .. rocksOff) or nativeCap("rocks")
     return t
 end
@@ -1076,6 +1078,7 @@ function MSCore.module_disable(name, why)
         return true
     end
     if name == "scan" or name == "rocks" then rocksOff = tostring(why or "disabled"); print("[MSCore] COMPAT CAPS rocks=off:" .. rocksOff .. " (runtime)\n") return true end
+    if name == "body_teleport" and MSCore.body then pcall(MSCore.body.disable, why or "disabled") return true end
     return false
 end
 
