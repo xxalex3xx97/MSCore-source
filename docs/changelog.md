@@ -5,36 +5,15 @@ nav_order: 6
 
 # Changelog
 
-## Unreleased - invxfer (API 33)
-- **New:** C export `MSCore_ship_inv_ids(sid, int out[4])`: cargo id (ship.InventoryID), WarpDrive id (ship.WarpDrive.InventoryID), Blueprint Unit id (lowest-id BP_BPUnitStoreObj_01 container's Inventory), player inventory id (DMSPlayerObject.Inventory). 0 = unknown. Returns 1 read, 0 ship not found, -1 fault, -2 module off.
-- **New:** C export `MSCore_inv_slots(inv_id, wchar_t* buf, buflen)`: non-empty slots of one live Inventory as lines `slot\titem\tqty`. Returns row count, -1 unreadable, -2 module off, -3 buffer too small.
-- Both are read-only: no command is sent. Moves stay on `MSCore_inv_move_to`. Never `Inventory:AddItems`.
-- Module `invxfer` is on by default and acts only when called. Kill switch: module_disable (fault or failed selftest turns it off until reload). Selfcheck `ships.invxfer` (class DMSPlayerShipObject with InventoryID and WarpDrive).
-- UNVERIFIED (live): all ids. The game was closed when this was written; first live run must show cargo 65284 and WarpDrive 65330 for ship 65281, and unit 45002. Native API 32 -> 33.
-
-## Unreleased - ghost heal: undocked ghost + resync
-- **Changed:** the ghost-dock heal now also covers a ship with DockID <= 0, a dead Dock, not undocking, whose actor is attached to a station actor: detach, then K2_SetActorLocation to the sim position when more than 50 m away. Logs one line `ghost-dock detach+resync ...` with the distances.
-- **New:** config.json key `modules.ghost_resync` (default true, fallback `ghost_resync_off.txt`) turns only the move off. The resync move is UNVERIFIED in game; the log distances show the result. The kill switch for the whole heal stays `modules.ghost_dock`.
-- An existing config.json is not rewritten: a missing key means on. No API number change.
-
-## Unreleased - config.json
-- **New:** `Mods\MSCore\config.json` holds the module and dev switches (`modules.<name>` true/false, `dev.<name>`, `refund_redirect` "bpu_only" or "always"). MSCore creates it with all keys on the first start when it is missing; it is never overwritten after that.
-- **Changed:** the option txt files are replaced by config.json, but they are still honored as fallback. A config.json key wins over a txt marker. A missing or broken config.json is ignored (one log line).
-- **New:** native `MSCoreNative_option(key)` returns the current boolean for a key (re-read on each call). Lua readers (DevEval, memfix, selfcheck) use it.
-- No version bump.
-
-## Unreleased - jump_cancel (API 32)
-- **New:** C export `MSCore_jump_cancel(sid, err, errlen)` and Lua native `jump_cancel(sid)`: clears an armed jump target (ShipTeleportInput type 51 with bClearTarget; Location, chunk and system are the ship's current values). 1 sent, 0 failed, -2 module off. The module checks the command class on first use and turns itself off with one COMPAT line when bClearTarget or bSetTarget is missing. On by default; opt out with config.json `modules.jump_cancel` false (fallback `Mods\MSCore\jump_cancel_off.txt`). An existing config.json is not rewritten: a missing key means on. Quat is the ship's current quat (read before the send), not identity. Native API 31 -> 32, selfcheck ships.jumpcancel.
-
-## Unreleased - ghost dock heal (API 31)
-- **New:** C export `MSCore_heal_ship_dock(sid, msg, n)`: a ship with DockID > 0 but no live Dock object (stale id restored by the game) is detached from its station parent and DockID set to 0. 1 healed, 0 clean, -1 ship gone/fault, -2 module off, -3 docks not loaded, -4/-5 detach failed. MSCore also heals listed ships itself, once per ship. Opt out with `Mods\MSCore\ship_ghost_dock_off.txt`. Native API 30 -> 31, selfcheck ships.ghostdock.
-
-## Unreleased - dock_listed (API 30)
-- **New:** C export `MSCore_dock_listed(dock)`: 1 when the dock's parent station still lists it, 0 when the parent is loaded and does not (removed dock), -1 unknown, -2 stations module off. Native API 29 -> 30, selfcheck stations.dock_listed.
-
-## Unreleased - refund redirect OFF by default
-- **Changed:** the refund / build-charge redirect is OFF at MSCore start again. Blueprint Unit turns it on only while it builds (player removals no longer go into the unit).
-- **Changed:** opt-in file `Mods\MSCore\refund_redirect_on.txt` restores the permanent-on behaviour. `refund_redirect_off.txt` is no longer read (not needed).
+## 0.10.0 - config.json, dock list, ghost-dock heal, jump cancel
+- **Changed:** options live in `Mods\MSCore\config.json` (module switches `modules.<name>`, `refund_redirect`, and the developer switches). MSCore creates it on the first start. Old empty `.txt` switches are copied into it on the first start and deleted after the file is verified. A missing key means the default. A bad config.json is logged once and the defaults apply.
+- **Changed:** downgrading to 0.9.x loses the options stored in config.json.
+- **Changed:** the refund redirect is OFF by default again (0.9.7 turned it on). Blueprint Unit turns it on only while it builds. Opt in permanently with `"refund_redirect": "always"` in config.json, or with the file `Mods\MSCore\refund_redirect_on.txt`.
+- **New:** API 30 `MSCore_dock_listed(dock)`: 1 when the dock's parent station still lists it, 0 when it does not (removed dock), -1 unknown. Fleet drops removed docks.
+- **New:** API 31 `MSCore_heal_ship_dock(sid, msg, n)`: heals a ghost dock (stale dock id). It also covers an undocked ghost: detaches it from the station actor and resyncs the actor to the sim position. Ghost resync verified live on ship 65281 (moved to sim, 0.0 m).
+- **New:** API 32 `MSCore_jump_cancel(sid, err, errlen)`: clears an armed jump target. Fleet uses it. Opt out with `modules.jump_cancel` false.
+- **New:** API 33 read-only ship and unit inventory ids and slots (`MSCore_ship_inv_ids`, `MSCore_inv_slots`). No command is sent. Verified live: cargo, warp and unit ids read.
+- **Known limit:** a ship that loads attached to a station (parented sim-side) can still fail to dock.
 
 ## 0.9.9 - Memory growth fix (memwatch, memprof, memfix)
 - **Fixed:** large RAM growth in long sessions. Niagara CPU particle buffers are now capped at 65536 particles per emitter, once per world (`memfix`). Verified in game: working set about 1.6 GB (was up to 16 GB). Opt out with `Mods\MSCore\memfix_off.txt`.
