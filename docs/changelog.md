@@ -6,9 +6,9 @@ nav_order: 6
 # Changelog
 
 ## 0.10.0 - config.json, dock list, ghost-dock heal, jump cancel
-- **Changed:** options live in `Mods\MSCore\config.json` (module switches `modules.<name>`, `refund_redirect`, and the developer switches). MSCore creates it on the first start. Old empty `.txt` switches are copied into it on the first start and deleted after the file is verified. A missing key means the default. A bad config.json is logged once and the defaults apply.
+- **Changed:** options live in `Mods\MSCore\config.json` (module switches `modules.<name>`, `refund_redirect`, and the developer switches). MSCore creates it on the first start. The old empty `.txt` switches (for example `combat_off.txt`) are imported ONCE, on that first start, into config.json, and deleted after the file is verified. After that config.json is the only source: a marker file created later does nothing while config.json holds its key. A missing key means the default. A bad config.json is logged once and the defaults apply.
 - **Changed:** downgrading to 0.9.x loses the options stored in config.json.
-- **Changed:** the refund redirect is OFF by default again (0.9.7 turned it on). Blueprint Unit turns it on only while it builds. Opt in permanently with `"refund_redirect": "always"` in config.json, or with the file `Mods\MSCore\refund_redirect_on.txt`.
+- **Changed:** the refund redirect is OFF by default again (0.9.7 turned it on). Blueprint Unit turns it on only while it builds. Opt in permanently with `"refund_redirect": "always"` in config.json.
 - **New:** API 30 `MSCore_dock_listed(dock)`: 1 when the dock's parent station still lists it, 0 when it does not (removed dock), -1 unknown. Fleet drops removed docks.
 - **New:** API 31 `MSCore_heal_ship_dock(sid, msg, n)`: heals a ghost dock (stale dock id). It also covers an undocked ghost: detaches it from the station actor and resyncs the actor to the sim position. Ghost resync verified live on ship 65281 (moved to sim, 0.0 m).
 - **New:** API 32 `MSCore_jump_cancel(sid, err, errlen)`: clears an armed jump target. Fleet uses it. Opt out with `modules.jump_cancel` false.

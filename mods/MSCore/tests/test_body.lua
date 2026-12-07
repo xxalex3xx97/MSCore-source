@@ -72,6 +72,22 @@ local r4, w4 = M.teleport_body_to_camera()
 check("teleport refused with 2 bodies", r4 == nil and w4 == "refused:need exactly 1 body")
 MSCoreNative_option = nil
 
+-- move succeeds, then the read-back of the new location is nil: still true, distance 0
+local calls = 0
+local movedBody = { IsValid = function() return true end }
+movedBody.K2_GetActorLocation = function() calls = calls + 1; if calls == 1 then return { X = 0, Y = 0, Z = 0 } end return {} end
+movedBody.SetCharacterLocation = function() end
+local station = { IsValid = function() return true end, Location = { X = 0, Y = 0, Z = 0 }, Quat = { x = 0, y = 0, z = 0, w = 65536 }, ChunkLocation = { X = 0, Y = 0, Z = 0 } }
+movedBody.LocalEnv = { IsValid = function() return true end, GetOuter = function() return station end }
+local pawn = { IsValid = function() return true end, K2_GetActorLocation = function() return { X = 100, Y = 0, Z = 0 } end }
+fakeCtrl.Pawn = pawn
+MSCoreNative_option = function(k) return k == CBt.gate_key end
+FindFirstOf = function(cls) if cls == require("mscore_contract").controller_class then return fakeCtrl end return nil end
+FindAllOf = function() return { movedBody } end
+local r5, w5 = M.teleport_body_to_camera()
+check("teleport true after move with nil read-back", r5 == true and w5 == 0)
+MSCoreNative_option = nil
+
 -- kill switch
 M.disable("x")
 check("caps off after disable", M.caps() == "off:x")

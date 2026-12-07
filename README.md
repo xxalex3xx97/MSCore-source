@@ -97,7 +97,7 @@ There is no `DISABLED` status in `selfcheck.log`. A module that switched itself 
 | What | How |
 |---|---|
 | Turn a whole mod off | **Disable/Enable** in the manager (files move to `Mods\MSCore\disabled\<mod>`) |
-| Designer guard (native hook) | Set `modules.designer_guard` to `false` in `Mods\MSCore\config.json` before starting the game (or create an empty `Mods\MSCore\designer_guard_off.txt`, still honored) |
+| Designer guard (native hook) | Set `modules.designer_guard` to `false` in `Mods\MSCore\config.json` before starting the game |
 | A module at runtime (mods) | `MSCore.module_disable("blocks")`. Names: `widgets`, `blocks`, `hologram`, `items`, `fleets`, `designer_guard`, `rockreg`, `scan` |
 
 ### For mod authors

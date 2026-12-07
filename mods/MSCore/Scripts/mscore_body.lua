@@ -94,9 +94,14 @@ local function teleport()
   local ll = M.world_to_local({ x = cx, y = cy, z = cz }, S.chunk, S.loc, S.quat)
   local function raw(v) return math.floor(v*65536 + 0.5) end
   body[CB.set_fn](body, { X = { Value = raw(ll.x) }, Y = { Value = raw(ll.y) }, Z = { Value = raw(ll.z) } }, false)
-  local new = body[CB.cam_fn](body)
-  local dx, dy, dz = rd(new, "X") - rd(old, "X"), rd(new, "Y") - rd(old, "Y"), rd(new, "Z") - rd(old, "Z")
-  local dist_m = math.sqrt(dx*dx + dy*dy + dz*dz) / 100
+  -- the move already happened: never throw here, a missing read gives distance 0
+  local nok, new = pcall(function() return body[CB.cam_fn](body) end)
+  local dist_m = 0
+  local nx, ny, nz, ox, oy, oz = rd(new, "X"), rd(new, "Y"), rd(new, "Z"), rd(old, "X"), rd(old, "Y"), rd(old, "Z")
+  if nok and type(nx) == "number" and type(ny) == "number" and type(nz) == "number" and type(ox) == "number" and type(oy) == "number" and type(oz) == "number" then
+    local dx, dy, dz = nx - ox, ny - oy, nz - oz
+    dist_m = math.sqrt(dx*dx + dy*dy + dz*dz) / 100
+  end
   return true, math.floor(dist_m*10 + 0.5) / 10
 end
 M.teleport_body_to_camera = gd("teleport", teleport)
