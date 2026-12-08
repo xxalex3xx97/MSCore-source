@@ -135,8 +135,8 @@ Outputs: `MSCore-<ver>.zip`, `ue4ss-<ver>.zip`, `MSCoreManager.exe` and `manifes
 
 ```powershell
 powershell -File scripts\release-mod.ps1 -Name MyMod -Repo owner/MyMod -Version 0.1.0 `
-    -Files @('C:\build\main.dll=Mods/MyMod/dlls/main.dll', 'C:\build\main.lua=Mods/MyMod/Scripts/main.lua') `
-    -Empty @('Mods/MyMod/enabled.txt') -OutDir C:\out\MyMod\0.1.0
+    -Files @('<your build folder>\main.dll=Mods/MyMod/dlls/main.dll', '<your build folder>\main.lua=Mods/MyMod/Scripts/main.lua') `
+    -Empty @('Mods/MyMod/enabled.txt') -OutDir <your output folder>\MyMod\0.1.0
 ```
 
 Rules in `release-mod.ps1`:

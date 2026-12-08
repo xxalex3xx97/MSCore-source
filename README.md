@@ -8,7 +8,7 @@ Shared core for Main Sequence Demo UE4SS mods. It has three parts:
 - **Lua library** (`mods\MSCore\Scripts\mscore.lua`): safe UObject access, UMG helpers, a 250 ms tick loop, and read/command wrappers for ships, orders, filters, warp, docks and items.
 - **Mod manager** (`cpp\manager`, `MSCoreManager.exe`): installs, updates, rolls back and removes mods from GitHub releases. Every download is checked against SHA-256 and size.
 
-Used by mods such as MiningBenchMod and MSDevMenu. Lua API 3, native API 16 (separate counters), version 0.9.0.
+Used by mods such as MiningBenchMod and MSDevMenu. Lua API 3, native API 33 (separate counters), version 0.10.0.
 
 Status: the selfcheck log is the check. Run the game with MSCore installed and read `Mods\MSCore\selfcheck.log`. There is no automated game test suite.
 
@@ -191,13 +191,13 @@ Requirements: Visual Studio 2022 Build Tools (C++ and CMake), and an RE-UE4SS so
 
 Environment overrides (set them when your paths differ from the defaults):
 
-| Variable | Used by | Default (author's machine) |
+| Variable | Used by | Default |
 |---|---|---|
-| `MS_UE4SS_ROOT` | `build.ps1`, `scripts\release.ps1` | `F:\MSDemoMods\build\RE-UE4SS` |
-| `MS_GAME_DIR` | `build.ps1`, `scripts\release.ps1` | `F:\SteamLibrary\steamapps\common\Main Sequence Demo` |
-| `MS_LUAC` | `scripts\check.ps1` | luac on PATH, else F:\MSDemoMods-public\tests\out\luac.exe |
+| `MS_UE4SS_ROOT` | `build.ps1`, `scripts\release.ps1` | `build\RE-UE4SS` under your build folder (the RE-UE4SS source tree) |
+| `MS_GAME_DIR` | `build.ps1`, `scripts\release.ps1` | your `Main Sequence Demo` game folder (the one that contains `Windows\MainSequence`) |
+| `MS_LUAC` | `scripts\check.ps1` | luac on PATH, else the `luac.exe` in the repo's test tools folder |
 
-PowerShell example: `$env:MS_UE4SS_ROOT = 'D:\src\RE-UE4SS'`.
+PowerShell example: `$env:MS_UE4SS_ROOT = '<path to your RE-UE4SS source tree>'`.
 
 - `.\build.ps1`: build the DLL (no install).
 - `.\build.ps1 -Install`: build and copy the DLL and Lua into the game. Close the game first. The old DLL and Scripts are backed up to `build\backups\`.

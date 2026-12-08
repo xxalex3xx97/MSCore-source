@@ -23,7 +23,7 @@ nav_order: 3
 
 | Log | Where | What it holds |
 |---|---|---|
-| Manager log | `%TEMP%\MSCoreManager.log` (usually `C:\Users\<you>\AppData\Local\Temp\MSCoreManager.log`) | Every manager action: `install`, `add`, `remove`, errors. Lines are added at the end. |
+| Manager log | `%TEMP%\MSCoreManager.log` (open `%TEMP%` in the Windows Explorer address bar) | Every manager action: `install`, `add`, `remove`, errors. Lines are added at the end. |
 | UE4SS log | The `ue4ss` folder in the game (`Windows\MainSequence\Binaries\Win64\ue4ss`) | Output of UE4SS and every mod, including `[MSCore]` lines. The file name is `UE4SS.log` by UE4SS default. |
 | Selfcheck log | `ue4ss\Mods\MSCore\selfcheck.log` | Result of the MSCore self check. Written about 8 seconds after a world loads. |
 

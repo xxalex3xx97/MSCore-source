@@ -90,7 +90,7 @@ Known risks, all untested:
 | P3 | Does the research append unlock the block on an existing save (after reload or research completion)? | untested |
 | P4 | Does a clean install work with no registry or `RSC_*` pak in the mod? | untested |
 
-Probe script for P0-P2: `C:\Users\SFidelis\.claude\jobs\blocks_probe.lua` (paste into a temp Lua mod or the console).
+The P0-P2 probe was a one-off script. It is not in the repo; rebuild it from the calls above in a temp Lua mod or the console.
 
 ## Every player needs the mod and the pak
 
