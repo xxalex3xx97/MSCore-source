@@ -25,7 +25,7 @@ features:
 | 2 | Lua helpers | `mscore.lua` | Safe wrappers around the game's objects, UI helpers, a 250 ms tick loop, ship and dock lookups, command helpers for mods. |
 | 3 | Native part | `MSCore.dll` (C++) | Sends ship commands, orders, warp and filter commands. Exports a C API for other native mods. |
 
-Current version: **0.10.0** (Lua API 3, native API 33; separate counters). Every function and export: [API index](/mod-authors/api-index.md).
+Current version: **0.10.1** (Lua API 3, native API 34; separate counters). Every function and export: [API index](/mod-authors/api-index.md).
 
 ## Quick links
 

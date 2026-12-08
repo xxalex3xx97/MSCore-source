@@ -4,7 +4,7 @@ title: "API index"
 
 # API index
 
-Every public name a mod can call, with the page that describes it. Names come from the source in `Mods\MSCore\Scripts\` (Lua) and `cpp\MSCore\` (native). Versions: MSCore 0.10.0, Lua API 3, native API 34.
+Every public name a mod can call, with the page that describes it. Names come from the source in `Mods\MSCore\Scripts\` (Lua) and `cpp\MSCore\` (native). Versions: MSCore 0.10.1, Lua API 3, native API 34.
 
 Pages marked **(dev)** are developer diagnostics, not for normal play: see [Developer tools](/mod-authors/developer-tools.md).
 
@@ -25,7 +25,7 @@ Start from the module you need. For the words used in tables, read [Lua API](/mo
 | Name | Kind | Page |
 |---|---|---|
 | `MSCore.api` | field (`3`) | [Core](/mod-authors/lua-api/core.md) |
-| `MSCore.version` | field (`"0.10.0"`) | Core |
+| `MSCore.version` | field (`"0.10.1"`) | Core |
 | `MSCore.verified_build` | field (game exe size) | Core |
 | `MSCore.native` | field (native wrappers or `nil`) | [Native bridge](/mod-authors/lua-api/native-bridge.md) |
 | `MSCore.require(n)` | function | Core |

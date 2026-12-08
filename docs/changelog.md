@@ -5,7 +5,7 @@ title: "Changelog"
 # Changelog
 
 ## 0.10.1 - exact rock counts
-- **New:** API 34 `MSCore_rockreg_count(sys, item, p, max_m)`: exact number of alive registry rocks of one ore (or any ore) within a sphere. No 64 cap. Not yet run in game.
+- **New:** API 34 `MSCore_rockreg_count`: exact count of live registry rocks of an ore within a radius (`item` NULL = any ore). No 64 cap, unlike `MSCore_rockreg_nearest_n`. Fleet uses it for the Miners tab sector list. Not yet run in game.
 
 ## 0.10.0 - config.json, dock list, ghost-dock heal, jump cancel
 - **Changed:** options live in `Mods\MSCore\config.json` (module switches `modules.<name>`, `refund_redirect`, and the developer switches). MSCore creates it on the first start. The old empty `.txt` switches (for example `combat_off.txt`) are imported ONCE, on that first start, into config.json, and deleted after the file is verified. After that config.json is the only source: a marker file created later does nothing while config.json holds its key. A missing key means the default. A bad config.json is logged once and the defaults apply.
