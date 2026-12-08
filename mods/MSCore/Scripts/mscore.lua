@@ -1082,4 +1082,19 @@ function MSCore.module_disable(name, why)
     return false
 end
 
+-- world key (native API 35, module worldkey): which save is loaded. Thin readers of Mods/MSCore/world_key.txt (gen TAB ready TAB key), written by the DLL.
+-- key() -> key, ready (ready true when the save has finished loading) | nil when unknown (no file / DLL missing / module off).  gen() -> integer, changes on every key change or load start | nil.
+MSCore.world = MSCore.world or {}
+local wkPath = (debug.getinfo(1, "S").source:match("^@(.*[/\\])") or "") .. "../world_key.txt"
+local function wkRead()
+    local f = io.open(wkPath, "rb")
+    if not f then return nil end
+    local line = f:read("l") f:close()
+    local g, r, k = (line or ""):match("^(%d+)\t([01])\t(.+)$")
+    if not g then return nil end
+    return tonumber(g), r == "1", k
+end
+function MSCore.world.key() local _, r, k = wkRead() if k then return k, r end return nil end
+function MSCore.world.gen() local g = wkRead() return g end
+
 return MSCore
