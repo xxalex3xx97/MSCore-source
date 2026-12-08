@@ -4,6 +4,9 @@ title: "Changelog"
 
 # Changelog
 
+## Unreleased - world key (API 35)
+- **New:** API 35 `MSCore_world_key(buf, cap, gen, ready)` and Lua `MSCore.world.key()` / `MSCore.world.gen()`: which save is loaded (slot name without `-Autosave`, `_S`, `_M`, lowercased, odd characters as `%XX`), a change counter, and a ready flag that is 0 while a save loads. A new game is `_new` until its first non-autosave save. Also written to `Mods\MSCore\world_key.txt`. Kill switch `module_disable("worldkey")`. Reads the game by reflection and hooks (no patterns). Not yet run in game: hook parameter shapes and the `LoadingSlotName` fallback are unverified.
+
 ## 0.10.1 - exact rock counts
 - **New:** API 34 `MSCore_rockreg_count`: exact count of live registry rocks of an ore within a radius (`item` NULL = any ore). No 64 cap, unlike `MSCore_rockreg_nearest_n`. Fleet uses it for the Miners tab sector list. Not yet run in game.
 

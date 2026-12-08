@@ -7,7 +7,7 @@ title: "Native C API"
 The native part is `MSCore.dll`, installed as `ue4ss\Mods\MSCore\dlls\main.dll`.
 It exports C functions (`MSCore_*`) that other native mods (C++ UE4SS mods) call with `GetProcAddress`.
 
-- **Current native API level: 34.** `MSCore_api()` returns `34`.
+- **Current native API level: 35.** `MSCore_api()` returns `35`.
 - This counter is separate from the Lua API version (3).
 - Check `MSCore_api()` before you use an export that a later level added.
 
@@ -46,6 +46,7 @@ Each level adds exports. A mod that needs an export checks the level first, for 
 | 32 | `MSCore_jump_cancel` | API 32 section |
 | 33 | `MSCore_ship_inv_ids`, `MSCore_inv_slots` | API 33 section |
 | 34 | `MSCore_rockreg_count` | API 34 section |
+| 35 | `MSCore_world_key` | API 35 section |
 
 The base exports in the [Exports](#exports) table (`MSCore_api`, `MSCore_add_input`, and the rest of the first group) have no level stated.
 
@@ -107,7 +108,7 @@ Every export, in the order of the groups below. Args are listed without the func
 
 | Export | Since | Args | Returns | What it does | Status |
 |---|---|---|---|---|---|
-| `MSCore_api` | base | `void` | `int` (`34`) | Native API version. Check it first. | Not verified in game |
+| `MSCore_api` | base | `void` | `int` (`35`) | Native API version. Check it first. | Not verified in game |
 | `MSCore_add_input` | base | `int receiver, void* cmd, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sends `DMSPlayerController.AddInputCommand`. `receiver` = ship id. `cmd` = live input command UObject. Does not apply the ShipMovementInputCommand type id fix that `cmd.send` applies. | In game (MiningBench) |
 | `MSCore_view_send` | base | `int cid, long long yaw_raw, long long pitch_raw, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sets the view offset. `cid` = PilotConsole ID. `yaw_raw` and `pitch_raw` are raw values, 65536 per degree. | In game (MiningBench) |
 | `MSCore_throttle` | base | `int sid, int delta, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sends one ShipMovementInputCommand with `DeltaThrottle = delta`. `sid` = ship id. | In game (MiningBench) |
@@ -701,6 +702,18 @@ Returns:
 - `item` = Item `UObject*`: only rocks holding that ore count (matched by display name). An item no rock holds returns `0`. `item = NULL` counts any ore.
 - `max_m` is a sphere radius; a rock whose centre is exactly `max_m` away counts.
 - A table that is not seeded yet holds no rocks, so the count is `0` (not `-2`), as with `MSCore_rockreg_nearest_n`.
+
+## API 35: world key (worldkey module)
+
+| Export | Since | Args | Returns | Notes |
+|---|---|---|---|---|
+| `MSCore_world_key` | 35 | `char* buf, int cap, int* gen, int* ready` | key length, `-1` unknown or exception, `-2` worldkey module off | Which save is loaded, for per-save mod settings. `buf` gets the key (UTF-8, NUL-terminated, at most `cap - 1` characters; the return value is the full length like `snprintf`, so a result `>= cap` means the key was cut). `gen` and `ready` may be NULL. Kill switch `module_disable("worldkey")`. |
+
+- Key rule: the save slot name without a trailing `-Autosave` (any case, so an autosave shares its base save) and without a trailing `_S` or `_M`, lowercased; every character outside `a-z 0-9 space _ . -` becomes `%XX` (hex of the UTF-8 byte).
+- A new game has the key `_new`, ready at once. Its first non-autosave save sets the key to that save's name and raises `gen`. Later saves under another name do not change the key.
+- `gen` goes up on every key change and every load start. `ready` is `0` from the start of a load until the game finishes loading it, `1` otherwise. Read per-save data only while `ready` is `1`.
+- The same triple is written (atomic rename) to `Mods\MSCore\world_key.txt` as `gen<TAB>ready<TAB>key`. Lua: `MSCore.world.key()` and `MSCore.world.gen()` read that file.
+- Not verified in game: the hook parameter shapes of `StartNewGame`, `LoadExistingGame`, `SaveGame`, `FinalizeLoadGame` (the slot is taken from the first string parameter found by reflection) and the `LoadingSlotName` / `LoadingMode` fallback. Until a world has started or loaded, the key can be unknown (`-1`).
 
 ## Error convention
 

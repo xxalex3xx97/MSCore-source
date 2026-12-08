@@ -250,6 +250,7 @@ function M.run(MSCore)
     for _, n in ipairs({ "classes", "controller", "sectors", "arrival", "jump_cost", "pin_hook", "filters_read", "find_item", "find_dock", "scan", "rocks", "ships", "flight", "repair", "chunks", "paused", "stations", "fleets", "fleets_write", "rockreg", "combat" }) do
         check("world." .. n, nativeCheck(n))
     end
+    check("world.key", nativeCheck("worldkey"))   -- API 35, module worldkey
     check("ships.mining_caps", nativeCheck("mining_caps"))   -- API 15, C++ check_one "mining_caps" (first live ship)
     check("ships.invxfer", nativeCheck("invxfer"))   -- API 33, C++ check_one "invxfer" (module invxfer)
     check("ships.ship_caps", nativeCheck("ship_caps"))   -- API 17
