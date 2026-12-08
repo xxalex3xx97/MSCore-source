@@ -1,4 +1,5 @@
 // FILE: cpp/MSCore/msc_worldkey.hpp
+// POST: also hooks post; LoadExistingGame post sets ready when FinalizeLoadGame pre never fired; worldkey_read has a 15 s ready fallback (LoadingMode > 0).
 // WHAT: world key = which save is loaded, for per-save mod settings. Hooks (pre) on DMSWorldSubsystem StartNewGame, LoadExistingGame, SaveGame,
 //       FinalizeLoadGame; slot name = the function's first StrProperty parameter (found by reflection, no fixed offset). Fallback: DMSGameSubsystem.LoadingSlotName / LoadingMode.
 // WHY: key rules and state machine are pure, in msc_worldkey_logic.hpp (tested). This file only reads the game and publishes the result.
@@ -13,7 +14,7 @@
 
 namespace
 {
-    struct WkHook { const wchar_t* path; int kind; size_t off; bool has_off; bool armed; };   // kind: 0 new, 1 load, 2 save, 3 finalize
+    struct WkHook { const wchar_t* path; int kind; size_t off; bool has_off; bool armed; bool pre_seen = false; bool post_seen = false; };   // kind: 0 new, 1 load, 2 save, 3 finalize
     WkHook g_wk_hooks[4] = {
         { L"/Script/MainSequence.DMSWorldSubsystem:StartNewGame", 0, 0, false, false },
         { L"/Script/MainSequence.DMSWorldSubsystem:LoadExistingGame", 1, 0, false, false },
@@ -21,6 +22,7 @@ namespace
         { L"/Script/MainSequence.DMSWorldSubsystem:FinalizeLoadGame", 3, 0, false, false } };
     std::mutex g_wk_mx;
     WkState g_wk;
+    ULONGLONG g_wk_chg = 0;   // tick of the last state change, for the ready fallback
     std::wstring g_wk_file;   // set by worldkey_set_dir
 
     void worldkey_resolve() { static bool done = false; if (done) return; done = true; caps_add("worldkey", true, ""); }
@@ -75,7 +77,8 @@ namespace
         try
         {
             if (!module_ok(STR("worldkey")) || !data) return;
-            const WkHook* hk = static_cast<const WkHook*>(data);
+            WkHook* hk = static_cast<WkHook*>(data);
+            if (!hk->pre_seen) { hk->pre_seen = true; msc_log(STR("world key hook fired ") + std::wstring(hk->path) + STR(" pre")); }
             std::string slot;
             if (hk->has_off)
             {
@@ -93,11 +96,28 @@ namespace
             else if (hk->kind == 1) ch = wk_load_begin(g_wk, slot);
             else if (hk->kind == 2) ch = wk_save(g_wk, slot);
             else ch = wk_finalize(g_wk, fb);
-            if (ch) { wk_publish_locked(); msc_log(STR("world key kind=") + std::to_wstring(hk->kind) + STR(" gen=") + std::to_wstring(g_wk.gen) + STR(" ready=") + std::to_wstring(g_wk.ready) + STR(" key=") + widen(g_wk.key)); }
+            if (ch) { g_wk_chg = GetTickCount64(); wk_publish_locked(); msc_log(STR("world key kind=") + std::to_wstring(hk->kind) + STR(" gen=") + std::to_wstring(g_wk.gen) + STR(" ready=") + std::to_wstring(g_wk.ready) + STR(" key=") + widen(g_wk.key)); }
         }
         catch (...) { module_disable(STR("worldkey"), STR("hook exception")); }
     }
-    void wk_hook_post(RC::Unreal::UnrealScriptFunctionCallableContext&, void*) {}
+    // POST hook: logs the first fire. LoadExistingGame post = load call returned; if FinalizeLoadGame pre never fired, take it as ready (only when the load hook set a key).
+    void wk_hook_post(RC::Unreal::UnrealScriptFunctionCallableContext&, void* data)
+    {
+        try
+        {
+            if (!module_ok(STR("worldkey")) || !data) return;
+            WkHook* hk = static_cast<WkHook*>(data);
+            if (!hk->post_seen) { hk->post_seen = true; msc_log(STR("world key hook fired ") + std::wstring(hk->path) + STR(" post")); }
+            if (hk->kind != 1 || g_wk_hooks[3].pre_seen) return;
+            std::lock_guard<std::mutex> lk(g_wk_mx);
+            if (g_wk.key.empty() || g_wk.ready) return;
+            wk_finalize(g_wk, "");
+            g_wk_chg = GetTickCount64();
+            wk_publish_locked();
+            msc_log(STR("world key ready by load post gen=") + std::to_wstring(g_wk.gen) + STR(" key=") + widen(g_wk.key));
+        }
+        catch (...) { module_disable(STR("worldkey"), STR("hook exception")); }
+    }
 
     // WHAT: registers the pre-hooks that are not armed yet; true when all four are. Retry from the export / Lua start until true.
     bool worldkey_arm()
@@ -138,7 +158,14 @@ namespace
             const std::string s = wk_loading_slot(mode);   // fallback, hooks have not told us yet (hot reload)
             if (mode == 0) wk_new_game(g_wk);
             else if (mode > 0 && !s.empty()) { wk_load_begin(g_wk, s); wk_finalize(g_wk, ""); }
-            if (!g_wk.key.empty()) wk_publish_locked();
+            if (!g_wk.key.empty()) { g_wk_chg = GetTickCount64(); wk_publish_locked(); }
+        }
+        else if (!g_wk.ready && GetTickCount64() - g_wk_chg >= 15000)
+        {
+            // safety net: stuck at ready=0 for 15 s with no change, and the game says a world is loaded (LoadingMode > 0)
+            int mode = -1;
+            wk_loading_slot(mode);
+            if (mode > 0) { wk_finalize(g_wk, ""); g_wk_chg = GetTickCount64(); wk_publish_locked(); msc_log(STR("world key ready by fallback gen=") + std::to_wstring(g_wk.gen) + STR(" key=") + widen(g_wk.key)); }
         }
         if (g_wk.key.empty()) return -1;
         if (gen) *gen = g_wk.gen;
