@@ -713,7 +713,7 @@ Returns:
 - A new game has the key `_new`, ready at once. Its first non-autosave save sets the key to that save's name and raises `gen`. Later saves under another name do not change the key.
 - `gen` goes up on every key change and every load start. `ready` is `0` from the start of a load until the game finishes loading it, `1` otherwise (set when the finalize hook fires, when the load call returns, or by a 15 s fallback when the game reports a loaded world). Read per-save data only while `ready` is `1`.
 - The same triple is written (atomic rename) to `Mods\MSCore\world_key.txt` as `gen<TAB>ready<TAB>key`. Lua: `MSCore.world.key()` and `MSCore.world.gen()` read that file.
-- Not verified in game: the hook parameter shapes of `StartNewGame`, `LoadExistingGame`, `SaveGame`, `FinalizeLoadGame` (the slot is taken from the first string parameter found by reflection) and the `LoadingSlotName` / `LoadingMode` fallback. Until a world has started or loaded, the key can be unknown (`-1`).
+- Verified in game: the hooks arm, the key comes from the save slot, and `ready` is set after a load. Not yet seen: the `SaveGame` / `StartNewGame` path and the `_new` rename after a new game's first save. Until a world has started or loaded, the key can be unknown (`-1`).
 
 ## Error convention
 

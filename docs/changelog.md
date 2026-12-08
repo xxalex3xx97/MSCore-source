@@ -4,8 +4,8 @@ title: "Changelog"
 
 # Changelog
 
-## Unreleased - world key (API 35)
-- **New:** API 35 `MSCore_world_key(buf, cap, gen, ready)` and Lua `MSCore.world.key()` / `MSCore.world.gen()`: which save is loaded (slot name without `-Autosave`, `_S`, `_M`, lowercased, odd characters as `%XX`), a change counter, and a ready flag that is 0 while a save loads. A new game is `_new` until its first non-autosave save. Also written to `Mods\MSCore\world_key.txt`. Kill switch `module_disable("worldkey")`. Reads the game by reflection and hooks (no patterns). Not yet run in game: hook parameter shapes and the `LoadingSlotName` fallback are unverified.
+## 0.10.2 - world key (API 35)
+- **New:** API 35 `MSCore_world_key(buf, cap, gen, ready)` and Lua `MSCore.world.key()` / `MSCore.world.gen()`: which save is loaded (slot name without `-Autosave`, `_S`, `_M`, lowercased, odd characters as `%XX`), a change counter, and a ready flag that is 0 while a save loads. A new game is `_new` until its first non-autosave save. Also written to `Mods\MSCore\world_key.txt`. Kill switch `module_disable("worldkey")`. Reads the game by reflection and hooks (no patterns). Verified in game: hooks armed, key from the save slot, ready after load. Not yet seen: the SaveGame / StartNewGame path and the `_new` rename.
 - **Fixed:** world key kept `-autosave` for names like `My Save-Autosave_M` (now stripped), and `ready` could stay 0 after a load (the game did not call the FinalizeLoadGame hook). Ready is now also set when the load call returns, or after 15 s with no change while the game reports a loaded world.
 
 ## 0.10.1 - exact rock counts

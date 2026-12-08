@@ -8,7 +8,7 @@ Shared core for Main Sequence Demo UE4SS mods. It has three parts:
 - **Lua library** (`mods\MSCore\Scripts\mscore.lua`): safe UObject access, UMG helpers, a 250 ms tick loop, and read/command wrappers for ships, orders, filters, warp, docks and items.
 - **Mod manager** (`cpp\manager`, `MSCoreManager.exe`): installs, updates, rolls back and removes mods from GitHub releases. Every download is checked against SHA-256 and size.
 
-Used by mods such as MiningBenchMod and MSDevMenu. Lua API 3, native API 35 (separate counters), version 0.10.1.
+Used by mods such as MiningBenchMod and MSDevMenu. Lua API 3, native API 35 (separate counters), version 0.10.2.
 
 Status: the selfcheck log is the check. Run the game with MSCore installed and read `Mods\MSCore\selfcheck.log`. There is no automated game test suite.
 
