@@ -423,6 +423,16 @@ namespace
             return k;
         }
 
+        // WHAT: number of alive rocks of sys within r_m of p (centre distance) that pass the nearest filters (want_ore index, -1 = any). No cap, no result rows.
+        size_t count_within(int sys, const double p[3], double r_m, int16_t want_ore) const
+        {
+            std::vector<size_t> cand;
+            within(sys, p, r_m, cand);
+            size_t n = 0;
+            for (size_t i : cand) if (passes(rocks[i], want_ore, nullptr)) ++n;
+            return n;
+        }
+
         // WHAT: nearest rock by SURFACE distance (centre distance - radius, m) of system sys. An unread radius counts as unknown_rad (m).
         //       surf_m = that distance; skip_id (> 0) is left out. npos when none.
         //       The search is final once the best surface distance + RR_RAD_MAX_M lies inside the searched radius.

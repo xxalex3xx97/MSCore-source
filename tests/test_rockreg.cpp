@@ -91,8 +91,12 @@ static void t_within_nearest()
     CHECK(g.nearest_n(7, 0, o, &skip, 5000, 8, nn) == 1 && g.rocks[nn[0].second].id == 2);
     CHECK(g.nearest_n(7, 0, o, &skip, 2000, 8, nn) == 0);                        // max_m
     CHECK(g.nearest_n(9, 0, o, nullptr, 5000, 8, nn) == 0);                      // unknown system
+    // count_within (MSCore_rockreg_count): exact, ore filter, boundary (<= m), dead rocks not counted
+    CHECK(g.count_within(7, o, 5000, -1) == 3 && g.count_within(7, o, 5000, 0) == 2 && g.count_within(7, o, 5000, 1) == 0);
+    CHECK(g.count_within(7, o, 1000, -1) == 2 && g.count_within(7, o, 999, -1) == 1);
     g.kill(1, 1);
     CHECK(g.nearest_n(7, 0, o, nullptr, 5000, 8, nn) == 1 && g.rocks[nn[0].second].id == 2);
+    CHECK(g.count_within(7, o, 5000, 0) == 1 && g.count_within(7, o, 5000, -1) == 2 && g.count_within(9, o, 5000, -1) == 0);
     // up to 4 ore slots, matched by name index
     RrTable m;
     const double c[3] = {0, 0, 0};
