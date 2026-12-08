@@ -489,6 +489,22 @@ if (view_send && !view_send(cid, 0, 0, err, 256)) {
 |---|---|---|---|---|
 | `MSCore_station_zones` | `MsStationZone* out, int max` | total count, `-1` fault (module turns off), `-2` module off | Player stations only (class BP_StationObject_C; abandoned stations and NPC outposts are excluded) in all systems, ordered by id, up to `max` rows. `MsStationZone` (48 B): `int32 id, sys; double pos[3], extent_m, range_m`. `pos` = station centre in absolute metres (same frame as the rock registry: chunk * chunk size + Location / 65536). `extent_m` and `range_m` are `-1` when unknown. `range_m` is `-1` (the shield bubble radius is fixed by the calling mod). A station without a readable Location gets no row. | Not verified in game |
 
+## API 10 to 24: world pause, combat, strafe, threat
+
+Added to the export list from the source (`cpp\MSCore\dllmain.cpp`). Not verified in game unless marked.
+
+| Export | Args | Returns | Notes |
+|---|---|---|---|
+| `MSCore_world_paused` | `void` | `1` paused, `0` running, `-1` unknown or exception, `-2` world module off | API 10. Only `1` means paused. Kill switch `module_disable("world")`. |
+| `MSCore_spawn_practice_enemy` | `int sid, wchar_t* err, int errlen` | `1` ok, `0` fail | API 20. Combat. Uses the game's own creative enemy command near ship `sid`. Off with `Mods\MSCore\combat_off.txt`. |
+| `MSCore_ship_threat` | `int sid, double range_m, int* hostile_n, int* far_n, int* in_combat, double* nearest_d_m` | `1` ok, `0` fail or off | API 21. `IsShipInCombat` and `TargettedBy` of ship `sid`. `hostile_n` within `range_m`, `far_n` beyond or unresolved, `nearest_d_m` -1 when none. Any out pointer may be `NULL`. Kill switch `module_disable("threat")`. The source comment names the off file with a garbled name; check the code before you rely on it. |
+| `MSCore_ship_strafe` | `int sid, int axis, double value, wchar_t* err, int errlen` | `1` ok, `0` fail | API 22. `axis` 0 = right (+) / left (-), 1 = up (+) / down (-). `value` -1..1; `|value| > 0.3` pushes, magnitude is ignored (unverified). Right = `StrafeImpulse` Y, up = X (live-verified per source). Call `MSCore_strafe_tick` about once a second; a strafe not refreshed for 10 s is zeroed. Off with `Mods\MSCore\strafe_off.txt`. |
+| `MSCore_ship_strafe_zero` | `int sid` | `1` ok, `0` fail | API 22. Both axes to 0. |
+| `MSCore_strafe_tick` | `void` | zeroed ship count, `-1` fault | API 22. Watchdog: zeroes strafes older than 10 s and forgets gone ships. |
+| `MSCore_enemy_velocity` | `int enemy_id, double* v_mps, double* v_per_frame, wchar_t* err, int errlen` | `1` ok, `0` fail | API 23. Needs combat on. `v_mps[3]` in metres per second, converted with the measured sim rate (fallback 22.4 ticks/s). `v_per_frame` may be `NULL`. |
+| `MSCore_enemy_aim` | `int enemy_id, double* out, wchar_t* err, int errlen` | `1` ok, `0` fail | API 23. `out[4]` must hold 4 doubles: `AlignmentToTarget`, `RequiredAlignmentToFire` (0..1), `AttackDistance` m, `ReleaseTargetDistance` m. Missing property = -1. |
+| `MSCore_enemy_motion` | `int sid, int enemy_id, double* out, wchar_t* err, int errlen` | `1` ok, `0` fail | API 24. `out[14]` must hold 14 doubles (see the source comment for each slot). Missing property = -1. Target position is relative to ship `sid`, 1e30 when unreadable. Rotation speed unit is unverified. |
+
 ## Gotchas
 
 - Always resolve `MSCore_api` first and stop if it returns less than the version your code needs (`3` for the scan and chunk hold exports).

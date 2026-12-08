@@ -1,7 +1,7 @@
 ---
 title: Removing a mod - saves
 parent: Mod authors
-nav_order: 6
+nav_order: 7
 ---
 
 # Removing a mod: saves
