@@ -1,7 +1,7 @@
 // FILE: cpp/MSCore/msc_worldkey_logic.hpp
 // WHAT: pure world-key rules (no game headers): clean slot name -> key, state machine of the key/gen/ready triple, file line text.
 // WHY: the key names one save for per-save settings. Autosave shares its base save. Test: tests/test_worldkey_logic.cpp.
-// KEY: slot minus trailing "-Autosave" (case-insensitive), minus trailing _S/_M, lowercased, each char outside [a-z0-9 _.-] -> %XX (uppercase hex of the byte, so UTF-8 names are stable).
+// KEY: slot minus trailing _S/_M, minus "-Autosave" (case-insensitive), minus _S/_M again, lowercased, each char outside [a-z0-9 _.-] -> %XX (uppercase hex of the byte, so UTF-8 names are stable).
 // USED BY: msc_worldkey.hpp.
 #pragma once
 #include <string>
@@ -18,13 +18,18 @@ inline bool wk_ends_ci(const std::string& s, const char* suf)
     }
     return true;
 }
-inline bool wk_is_autosave(const std::string& slot) { return wk_ends_ci(slot, "-autosave"); }
+inline void wk_strip_sm(std::string& s)
+{
+    if (s.size() >= 2 && s[s.size() - 2] == '_' && (s.back() == 'S' || s.back() == 'M' || s.back() == 's' || s.back() == 'm')) s.resize(s.size() - 2);
+}
+// "-Autosave" with an optional _S/_M after it (the game's file names are "<name>-Autosave_M")
+inline bool wk_is_autosave(std::string slot) { wk_strip_sm(slot); return wk_ends_ci(slot, "-autosave"); }
 
-// slot name (UTF-8) -> key. Empty in, empty out.
+// slot name (UTF-8) -> key. Empty in, empty out. Order: _S/_M, then -Autosave, then _S/_M again (old "Run1_S-Autosave" form).
 inline std::string wk_clean(std::string s)
 {
-    if (wk_is_autosave(s)) s.resize(s.size() - 9);
-    if (s.size() >= 2 && s[s.size() - 2] == '_' && (s.back() == 'S' || s.back() == 'M' || s.back() == 's' || s.back() == 'm')) s.resize(s.size() - 2);
+    wk_strip_sm(s);
+    if (wk_ends_ci(s, "-autosave")) { s.resize(s.size() - 9); wk_strip_sm(s); }
     std::string o;
     static const char* hex = "0123456789ABCDEF";
     for (unsigned char c : s)

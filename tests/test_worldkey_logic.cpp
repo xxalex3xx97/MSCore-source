@@ -11,6 +11,11 @@ int main()
     CHECK(wk_clean("Run1_S") == "run1");
     CHECK(wk_clean("Run1_M") == "run1");
     CHECK(wk_clean("Run1_S-Autosave") == "run1");
+    CHECK(wk_clean("Let's play post mods-Autosave_M") == "let%27s play post mods");
+    CHECK(wk_clean("Let's play post mods_M") == "let%27s play post mods");
+    CHECK(wk_clean("Let's play post mods") == "let%27s play post mods");
+    CHECK(wk_clean("Slot-Autosave") == "slot");
+    CHECK(wk_is_autosave("Slot-Autosave_S") && !wk_is_autosave("Slot_S"));
     CHECK(wk_clean("a/b:c") == "a%2Fb%3Ac");
     CHECK(wk_clean("Caf\xC3\xA9") == "caf%C3%A9");
     CHECK(wk_clean("x_y.z-1") == "x_y.z-1");
