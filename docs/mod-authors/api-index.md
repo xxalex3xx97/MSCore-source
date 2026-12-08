@@ -113,7 +113,7 @@ The native API is `MSCore_api()` = `33`. Each export is listed with the API leve
 
 | API | Exports |
 |---|---|
-| base | `MSCore_api`, `MSCore_add_input`, `MSCore_view_send`, `MSCore_throttle`, `MSCore_find_item`, `MSCore_find_dock`, `MSCore_new_order`, `MSCore_update_order`, `MSCore_delete_order`, `MSCore_autopilot`, `MSCore_skip_to`, `MSCore_filter_send`, `MSCore_filters_read`, `MSCore_warp_send`, `MSCore_arrival`, `MSCore_jump_cost`, `MSCore_chunk_of`, `MSCore_axes_of`, `MSCore_sys_id`, `MSCore_sec_warp_dist`, `MSCore_sectors`, `MSCore_pin_ensure`, `MSCore_pinned` |
+| base | `MSCore_api`<br>`MSCore_add_input`<br>`MSCore_view_send`<br>`MSCore_throttle`<br>`MSCore_find_item`<br>`MSCore_find_dock`<br>`MSCore_new_order`<br>`MSCore_update_order`<br>`MSCore_delete_order`<br>`MSCore_autopilot`<br>`MSCore_skip_to`<br>`MSCore_filter_send`<br>`MSCore_filters_read`<br>`MSCore_warp_send`<br>`MSCore_arrival`<br>`MSCore_jump_cost`<br>`MSCore_chunk_of`<br>`MSCore_axes_of`<br>`MSCore_sys_id`<br>`MSCore_sec_warp_dist`<br>`MSCore_sectors`<br>`MSCore_pin_ensure`<br>`MSCore_pinned` |
 | 3 | `MSCore_scan`, `MSCore_scan_ok`, `MSCore_chunk_hold`, `MSCore_chunk_release`, `MSCore_chunk_ready` |
 | 4 | `MSCore_send_typed`, `MSCore_find_buildable`, `MSCore_build_place`, `MSCore_disassemble`, `MSCore_set_recipe`, `MSCore_port_toggle`, `MSCore_inv_move`, `MSCore_inv_move_to`, `MSCore_inv_split` |
 | 7 | `MSCore_chunk_hold2` |
@@ -125,7 +125,7 @@ The native API is `MSCore_api()` = `33`. Each export is listed with the API leve
 | 13 | `MSCore_fleet_tags`, `MSCore_fleet_ships` |
 | 14 | `MSCore_ship_hull` |
 | 15 | `MSCore_ship_mining_caps`, `MSCore_presence_step` |
-| 16 | `MSCore_rockreg_feed`, `MSCore_rockreg_state`, `MSCore_rockreg_get`, `MSCore_rockreg_box`, `MSCore_rockreg_seg`, `MSCore_rockreg_nearest_n`, `MSCore_rockreg_nearest_surface`, `MSCore_rockreg_area_ready`, `MSCore_rockreg_report` |
+| 16 | `MSCore_rockreg_feed`, `MSCore_rockreg_state`, `MSCore_rockreg_get`, `MSCore_rockreg_box`, `MSCore_rockreg_seg`<br>`MSCore_rockreg_nearest_n`, `MSCore_rockreg_nearest_surface`, `MSCore_rockreg_area_ready`, `MSCore_rockreg_report` |
 | 17 | `MSCore_ship_caps` |
 | 18 | `MSCore_enemies_near`, `MSCore_ship_fire`, `MSCore_ship_weapon_range` |
 | 19 | `MSCore_dock_kind` |
@@ -146,7 +146,13 @@ The native API is `MSCore_api()` = `33`. Each export is listed with the API leve
 
 The API 20 to 24 exports and `MSCore_world_paused` have their own section, "API 10 to 24", in the native page.
 
-Lua globals registered by the DLL (`MSCoreNative_*`; some also have a C export of the same job, some are Lua only): `MSCoreNative_version`, `_alive`, `_send_cmd`, `_view_send`, `_throttle`, `_offsets`, `_check_offsets`, `_check`, `_loader_status`, `_scan`, `_pinned`, `_pin_ensure`, `_capture_tick`, `_memwatch_tick`, `_memwatch_gc_done`, `_ghost_tick`, `_read_station`, `_read_docks`, `_read_inventory`, `_read_block_class`, `_rename_dock`, `_set_dock_filter`, `_inv_split`, `_export_ok`, `_add_block`, `_remove_block`, `_pending`, `_fleets_read`, `_fleet_cmd`, `_fleets_probe`, `_module_disable`, `_option`, `_refund_enable`, `_refund_status`, `_refund_log`, `_redirect_enable`, `_redirect_stats`, `_designer_guard`, `_designer_guard_status`, `_nullcls_guard`, `_nullcls_guard_status`. Use them through `MSCore.native` or directly. Their full behaviour is in [Native bridge]({{ site.baseurl }}{% link mod-authors/lua-api/native-bridge.md %}).
+Lua globals registered by the DLL are `MSCoreNative_*`. Some also have a C export of the same job, and some are Lua only. Use them through `MSCore.native` or directly. Their full behaviour is in [Native bridge]({{ site.baseurl }}{% link mod-authors/lua-api/native-bridge.md %}).
+
+- `MSCoreNative_version`, `_alive`, `_send_cmd`, `_view_send`, `_throttle`, `_offsets`, `_check_offsets`, `_check`
+- `MSCoreNative_loader_status`, `_scan`, `_pinned`, `_pin_ensure`, `_capture_tick`, `_memwatch_tick`, `_memwatch_gc_done`, `_ghost_tick`
+- `MSCoreNative_read_station`, `_read_docks`, `_read_inventory`, `_read_block_class`, `_rename_dock`, `_set_dock_filter`, `_inv_split`, `_export_ok`
+- `MSCoreNative_add_block`, `_remove_block`, `_pending`, `_fleets_read`, `_fleet_cmd`, `_fleets_probe`, `_module_disable`, `_option`
+- `MSCoreNative_refund_enable`, `_refund_status`, `_refund_log`, `_redirect_enable`, `_redirect_stats`, `_designer_guard`, `_designer_guard_status`, `_nullcls_guard`, `_nullcls_guard_status`
 
 ## Not documented here
 

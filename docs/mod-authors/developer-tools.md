@@ -6,8 +6,10 @@ nav_order: 12
 
 # Developer tools
 
-{: .warning }
-**Developer diagnostics: not for normal play.** Everything on this page is for mod developers testing against a live game. DevEval and the body teleport are off unless `dev.eval` is `true` in `Mods\MSCore\config.json`. Do not ship a release that turns them on for players. Co-op sessions refuse the body teleport.
+> **Developer diagnostics: not for normal play.**
+> Everything on this page is for mod developers testing against a live game.
+> DevEval and the body teleport are off unless `dev.eval` is `true` in `Mods\MSCore\config.json`.
+> Do not ship a release that turns them on for players. Co-op sessions refuse the body teleport.
 
 Status key used below: **live** = run in the game by the author; **not live** = code only, or the source gives no live result.
 
@@ -152,7 +154,14 @@ SUMMARY ok=<n> broken=<n> changed=<n> skip=<n>
 
 Statuses: `OK`, `BROKEN`, `SKIP` (precondition missing, for example no player), `CHANGED` (exe size differs from `verified_build`).
 
-Check names in the file (in order): `core.api`, `safe.try`, `safe.valid`, `safe.rd`, `safe.live player`, `safe.live controller`, `safe.val`, `safe.nameOf/objName`, `resolve.controllerPath`, `resolve.item (FindAllOf)`, `items.icon`, `items.list`, `ui.mk/setText`, `ui.rgba`, `units`, `events`, `native.version`, `native.alive`, `native.offsets`, `native.caps no runtime off`, `widgets.contract`, `wbp.fleet_open`, `wbp.hologram`, `wbp.hologram ttl`, `wbp.hologram refresh`, `wbp.hologram consumer`, `blocks.contract`, `body.contract`, `rocks.caps`, `native.check_offsets`, `native.send_cmd guard`, `export.*`, `native.*`, `factory_native.api`, `factory_native.rename_ship`, `ships.list`, `ships.mine`, `ships.get`, `ships.is_docked`, `ships.hull`, `ships.pilot_console`, `ships.warp_fuel`, `steer.api`, `orders.api`, `loader.api`, `loader.scan`, `world.*`, `ships.mining_caps`, `ships.invxfer`, `ships.ship_caps`, `stations.dock_kind`, `stations.dock_listed`, `ships.threat`, `ships.strafe`, `ships.ballistics`, `ships.estations`, `ships.stshield`, `ships.floaters`, `deveval`, `ships.memwatch`, `ships.ghostdock`, `ships.jumpcancel`, `ships.memprof`, `ships.capture`, `fleets.list`, `scan.api`, `warp.sectors`, `warp.pinned`, `docks`, `native.read_docks`, `hacks`, `blocks.status`, `exe size`.
+Check names in the file, in order:
+
+- Core and safe helpers: `core.api`, `safe.try`, `safe.valid`, `safe.rd`, `safe.live player`, `safe.live controller`, `safe.val`, `safe.nameOf/objName`
+- Resolve, items, UI and units: `resolve.controllerPath`, `resolve.item (FindAllOf)`, `items.icon`, `items.list`, `ui.mk/setText`, `ui.rgba`, `units`, `events`
+- Native and widgets: `native.version`, `native.alive`, `native.offsets`, `native.caps no runtime off`, `widgets.contract`, `wbp.fleet_open`, `wbp.hologram`, `wbp.hologram ttl`, `wbp.hologram refresh`, `wbp.hologram consumer`, `blocks.contract`, `body.contract`, `rocks.caps`, `native.check_offsets`, `native.send_cmd guard`, `export.*`, `native.*`, `factory_native.api`, `factory_native.rename_ship`
+- Ships, steering, orders and loader: `ships.list`, `ships.mine`, `ships.get`, `ships.is_docked`, `ships.hull`, `ships.pilot_console`, `ships.warp_fuel`, `steer.api`, `orders.api`, `loader.api`, `loader.scan`, `world.*`, `ships.mining_caps`, `ships.invxfer`, `ships.ship_caps`, `stations.dock_kind`, `stations.dock_listed`
+- Combat and ship checks: `ships.threat`, `ships.strafe`, `ships.ballistics`, `ships.estations`, `ships.stshield`, `ships.floaters`, `deveval`, `ships.memwatch`, `ships.ghostdock`, `ships.jumpcancel`, `ships.memprof`, `ships.capture`
+- Fleets, scan, warp and the rest: `fleets.list`, `scan.api`, `warp.sectors`, `warp.pinned`, `docks`, `native.read_docks`, `hacks`, `blocks.status`, `exe size`
 
 Some names are built from a loop (`export.*`, `native.*`, `world.*`) and show the real name in the file. The exact list depends on the build; read `selfcheck.log` for the names your build wrote.
 
@@ -162,8 +171,9 @@ Not verified: the check list above is taken from the source file, not from a liv
 
 Belongs to the MSFleet mod, not to MSCore. Taken from the project brief (2026-12-08): FleetUI dev window with Run, Stop, Restore now and Resume; report written to `Mods\MSFleet\logs\FleetSelfTest-<date>.txt`; steps A to G; it uses the inventory ids of `MSCore_ship_inv_ids` (API 33) and it restores what it touches.
 
-{: .warning }
-The MSFleet source was not read in this pass. Steps A to G, the restore rules and the report layout are **not verified** here. Read the MSFleet repository docs before you rely on them.
+> **Warning:** The MSFleet source was not read in this pass.
+> Steps A to G, the restore rules and the report layout are **not verified** here.
+> Read the MSFleet repository docs before you rely on them.
 
 ## Related
 
