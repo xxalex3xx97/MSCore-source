@@ -1,7 +1,5 @@
 ---
-title: UI, widgets, actors and custom blocks
-parent: Game internals
-nav_order: 7
+title: "UI, widgets, actors and custom blocks"
 ---
 
 # UI, widgets, actors and custom blocks
@@ -14,7 +12,7 @@ Notes from reading the game's Blueprint assets (decoded to pseudo-code) and the 
 
 Build these notes apply to: `MainSequence-Win64-Shipping.exe`, exe size `149200896`, Unreal Engine 5.7. Addresses are listed only in the table at the end. They are build specific and change with every game update.
 
-Inventory commands, machine configs and refunds are on [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}). This page covers the UI layer, the Blueprint actors that open it, and how to add your own block.
+Inventory commands, machine configs and refunds are on [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md). This page covers the UI layer, the Blueprint actors that open it, and how to add your own block.
 
 ## 1. The big picture
 
@@ -25,8 +23,9 @@ Inventory commands, machine configs and refunds are on [Inventories, refunds and
 - OBSERVED: a window is a `WBP_X` widget whose parent is `DMSWidgetBase`. 57 windows live in `Widgets/Windows`. Of the 425 widgets, only `DMSWidgetBase` children can be opened by the widget subsystem. Every window and popup is one.
 - OBSERVED: the sim side is lockstep. Blueprint actors and widgets are local presentation. State changes go through input commands (see the inventories page).
 
-{: .warning }
+::: warning
 Writing to a sim object from Lua desyncs co-op. Writing to a Blueprint variable on an actor or widget is local only and is safe in that sense. When in doubt, send a command.
+:::
 
 ## 2. Reading the Blueprints
 
@@ -103,8 +102,9 @@ OBSERVED: the enum strings are in the exe. The order below is INFERRED from decl
 - OBSERVED: windows chain on the return value. Example: `Cast<WBP_Signpost_C>(ToggleWindow(...))`, then call setup functions on it.
 - OBSERVED: `WBP_CharacterHUD.OnWindowOpened` and `OnWindowClosed` are native events driven by the widget subsystem. They hide and show HUD pieces.
 
-{: .warning }
+::: warning
 Do not call `OnWindowOpened` or `OnWindowClosed` by hand. It desyncs the HUD visibility.
+:::
 
 ### 4.2 Machines and blocks (BPC_MachineInteraction)
 
@@ -200,8 +200,9 @@ OBSERVED, callable from Lua as methods on the controller: `AllowCharacterInput(b
 
 OBSERVED: creative and dev switches go through controller natives: `SetCreativeMode(bool)`, `SetCreativeUnlockAllResearch`, `GiveCreativeItems`, `SetCreativeContainer(struct)`, `ForcePlayerRespawn`. They change sim state or save-visible flags (`PlayerObject.bCreative`).
 
-{: .warning }
+::: warning
 Do not call the controller's Server RPCs from Lua on a client: `PossessMapPawn`, `PossessCameraPawn`, `PossessDesignerPawn`, `PossessSpectatorPawn` (reliable), `Server_Ping`, `Client_PingAck`. Everything else on the controller is local presentation.
+:::
 
 - OBSERVED: piloting is a sim command. `BPC_PilotSeat.Interact` calls `SetStartPiloting(Ship ID)`. `BP_PilotConsole.StartPiloting` sends `AddInputCommand(PlayerObject.ID, CreateInputSetPiloting(true, console id))`.
 - OBSERVED: the controller `BeginPlay` creates `WBP_PlayStateStatus`, `WBP_CursorItemStack` (viewport z 2) and `WBP_SpawningScreen` (z 3, hidden when spawning completes), and spawns `BPO_DockInteractionManager`.
@@ -275,8 +276,9 @@ OBSERVED: the table is decoded from each window's `SetupWidget`. `O1` and `O2` a
 - OBSERVED: windows that reuse one sub-widget: `WBP_Container`, `WBP_Dock` and `WBP_ShipAutopilot` embed `WBP_LogisticFilters`. `WBP_Dock` shows the filter widgets only when the logistics technology is unlocked.
 - OBSERVED: `ResearchState.IsTechnologyUnlocked(tech)` gates parts of `WBP_Dock`, `WBP_Container`, `WBP_LockedDoor`, `WBP_TradeConsole` and `WBP_VendorBlueprintPurchase`. `DMSWorld.IsDemo` is read by `WBP_ResearchTree_2`.
 
-{: .warning }
+::: warning
 Opening a window with a wrong or null `InObject2` can leave a half-built widget whose handlers later call native methods on null sim references. Match the class in the table. Native calls such as `BuildingFrame` and `GetInventory` on invalid objects crash (INFERRED). A null object is valid only for the windows marked `-`.
+:::
 
 ## 7. HUD, missions and pins
 
@@ -318,8 +320,9 @@ OBSERVED: everything below is a Blueprint function run through `ProcessEvent`, s
 - INFERRED: hooks on sim classes run on every peer. A side effect that changes sim state must be deterministic, or co-op desyncs. Read-only logging hooks are safe in principle.
 - INFERRED: hooks on `CustomGenerate` run while chunks stream in. Touch only the given chunk and do not call `FindFirstOf`.
 
-{: .warning }
+::: warning
 Per-frame hooks are expensive: `BP_PlayerController_C:ReceiveTick` (dock refresh and marker update), `BP_CameraPawn_C:ReceiveTick` (a ray trace each frame), `BP_Character_C:ReceiveTick` and the ship ticks. If you hook one, return early in Lua. A slow timer is cheaper.
+:::
 
 ## 9. Building your own windows
 
@@ -388,8 +391,9 @@ OBSERVED:
 - OBSERVED: the Mining Unit block is a clone of the workstation block (the sim class), with its own actor whose `BPC_MachineInteraction` opens the mod's window. The actor side is only `DefaultSceneRoot`, `BPC_MachineInteraction` and an `OnSpawn` that sets `MachineObject`. No tick, no HUD code.
 - OBSERVED: the sim stores the class path in the save. Once a save has a placed block of your class, removing the pak or renaming the class path breaks that save (how exactly: UNKNOWN).
 
-{: .warning }
+::: warning
 Never rename a shipped class path. Keep the pak mounted. Test on a throwaway save.
+:::
 
 ### 10.3 Registry and research unlock
 
@@ -410,8 +414,9 @@ OBSERVED layout, in a `BPO` class defaults (unversioned bytes):
 - OBSERVED: for vanilla blocks with a default machine, the machine class import is inside the `CreateBefore` list of the main export.
 - INFERRED: there is no overlap check for default machines. The plaza trade console sits at the block centre.
 
-{: .warning }
+::: warning
 **Do not append a machine to the `Connectors` array.** An earlier attempt did this for a container, and the game crashed when the designer applied the edit. Connector entries are `BuildingBlockObject` classes. A `ContainerObject` class fails that cast, and a null pointer is read in the designer apply path (INFERRED, 75 percent). Put a machine in `DefaultMachines` (index 24) instead. The faulting address was never captured (no crash dump survived).
+:::
 
 - OBSERVED: a second suspect of that crash: the clone also renamed the actor import against an unchanged actor package. That leaves a dangling actor class. Keep the actor import in step with the actor clone package (INFERRED, 35 percent).
 - OBSERVED: the layout fix. In the unversioned header, add the fragments for index 24 (and 29), grow the header, insert the array after `bSafeRespawn`, add the names, imports and the preload entry, and grow the export's serial size. A new element is `80 09 0c` (machine and id zero), a class reference, then a transform (`80 07 07` for cell `(0,0)`, or `80 07 06` plus X and Y).
@@ -438,8 +443,9 @@ OBSERVED layout, in a `BPO` class defaults (unversioned bytes):
 - OBSERVED: do not use unversioned cooks. The working pipeline uses versioned cooks.
 - OBSERVED: a `LogicMods` folder exists in `Content/Paks` and is not used by these mods.
 
-{: .warning }
+::: warning
 **Co-op.** The sim is lockstep and the class paths are in the save. Every player needs the same block pak mounted (INFERRED), or the client cannot load the class. A UMG-only pak with no sim classes is safe. A pure mesh override that leaves the sim numbers unchanged is harmless to a client without it. A client without the pak joining a host with it is UNKNOWN and not supported.
+:::
 
 ## 11. Block windows: what a native container block needs
 

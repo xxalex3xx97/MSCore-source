@@ -1,15 +1,14 @@
 ---
-title: Publishing a mod
-parent: Mod authors
-nav_order: 4
+title: "Publishing a mod"
 ---
 
 # Publishing a mod
 
 A mod is published as a GitHub release. The MSCore manager finds it by the repository name, reads `manifest.txt` from the latest release and installs the zip.
 
-{: .important }
+::: warning
 **Downloads are binaries only.** Publish compiled files (zip, manifest, exe). Do not attach source code to the release. Do not copy source into the public repository.
+:::
 
 ## mscore.mod
 
@@ -171,11 +170,12 @@ The script writes `manifest.txt` with `name`, `version`, `zip`, `sha256`, `size`
 | **Rollback** | Copies the backup files back. A current file is renamed to `<file>.old` first. Restart the game afterwards. |
 | **Remove** | Deletes only the files in the mod's install list, restores backups where an update replaced a file, removes the mod's backup, staged update and `mods.txt` line. It refuses MSCore. The game must be closed. |
 
-{: .warning }
+::: warning
 **Not verified in game:** the in-game update notice path and the loader log lines. The manager update, add and remove flows were tested with the game closed.
+:::
 
 ## Caching
 
-GitHub serves release assets through a CDN that caches them. The manager adds `?t=<unix time>` to the manifest URL so it always reads the current file. Version 0.5.1 fixed a bug where that query string was dropped. Before 0.5.1, an old manifest could be read after a new release. See [Stale cache]({{ site.baseurl }}{% link players/troubleshooting.md %}#stale-cache).
+GitHub serves release assets through a CDN that caches them. The manager adds `?t=<unix time>` to the manifest URL so it always reads the current file. Version 0.5.1 fixed a bug where that query string was dropped. Before 0.5.1, an old manifest could be read after a new release. See [Stale cache](/players/troubleshooting.md#stale-cache).
 
 Publish the new release before you tell players to check for updates. Assets already in the CDN keep their old content for a while after a re-upload.

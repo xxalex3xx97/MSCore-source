@@ -1,7 +1,5 @@
 ---
-title: Logistics, belts and docks
-parent: Game internals
-nav_order: 4
+title: "Logistics, belts and docks"
 ---
 
 # Logistics, belts and docks
@@ -14,10 +12,11 @@ Notes from reading the game's code. The game was not run for most of this, so a 
 
 Build these notes apply to: `MainSequence-Win64-Shipping.exe`, exe size `149200896`, Unreal Engine 5.7. Addresses are listed only in the tables marked as build specific and in the table at the end. They change with every game update. Offsets written `+0xNN` are byte offsets into the simulation object.
 
-For inventories, refunds and build charges see [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}). This page does not repeat them.
+For inventories, refunds and build charges see [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md). This page does not repeat them.
 
-{: .warning }
+::: warning
 Docks are only partly covered here. The notes show where the dock update runs and that docks push items like other machines. They do not show the dock filter fields or loading rules. See the Unknown list.
+:::
 
 ## 1. The object model
 
@@ -56,7 +55,7 @@ Docks are only partly covered here. The notes show where the dock update runs an
 - OBSERVED: the large conveyor `BP_LargeConveyorBeltObject` uses the same native class. Only `MachineDimensions` differ in the Blueprint.
 - OBSERVED: the belt tier Blueprints `BP_ConveyorBeltObject` and `_3` are byte-identical in their default object. Belt speed (`MaxProgress`) is not set in the Blueprint.
 - OBSERVED: `BeltBalancer_01` to `_03` and `Splitter`, `_2`, `_3` all use `SplitterObject`. They differ only in Blueprint defaults.
-- OBSERVED: an underground belt is one machine at the entrance. See [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}) section 6 for its config bytes.
+- OBSERVED: an underground belt is one machine at the entrance. See [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md) section 6 for its config bytes.
 - OBSERVED: `ItemElevatorObject` is based on `InventoryMachine`. It registers through the generic system registry and not through a per-class world list. Its fields were not decoded.
 - UNKNOWN: the numeric values of `MaxProgress`, `MaxParallelItems`, `ProgressPerLength` and `MaxLength` for each tier. Read them from a live object (for example `obj.MaxProgress` in UE4SS).
 
@@ -78,8 +77,9 @@ Slot `n` is at `vtable + 8n`. The first 88 slots are the `UObject` slots.
 | 125 | `GetContainedItems()`. A belt returns its `CurrentItem` once. |
 | 128 | `CanPlayerDisassemble()`. Returns `bPlayerDisassembly`. |
 
-{: .warning }
+::: warning
 Check every pointer you read from a simulation array before you use it: not null, and not marked pending-kill. The game tests the flag in the object's flags field (bit 30). A call on a freed object is a native crash that `pcall` cannot catch.
+:::
 
 ## 2. The simulation tick
 
@@ -230,7 +230,7 @@ Accepting:
 | Assembler | Needs an input inventory and a recipe. Checks for space, adds to the input inventory, then tries to start crafting. There is no buffer. INFERRED: the space check limits it to the recipe inputs. |
 | Item elevator and others | Not decoded. |
 
-The inner inventory interface (the object at inventory `+0x68`) has count at slot 2, add at slot 3 and remove at slot 4. See [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}) section 2.
+The inner inventory interface (the object at inventory `+0x68`) has count at slot 2, add at slot 3 and remove at slot 4. See [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md) section 2.
 
 ### 3.6 A player takes an item off a belt
 
@@ -247,7 +247,7 @@ The inner inventory interface (the object at inventory `+0x68`) has count at slo
 - OBSERVED: if the attach target cannot be found, it returns **not blocked**.
 - OBSERVED: the simulation does not check power, cost, tech unlock or range here. A blocked command is dropped silently, with no message. The client preview (red when invalid) is not authoritative.
 - INFERRED, untested: a command with a wrong attach id may spawn a machine that is registered on no frame, instead of being rejected. Always pass the real frame id.
-- OBSERVED: after the check the game charges the cost, spawns the object, registers it, attaches it (copies `GridTransform`, sets `AttachTargetID`, registers the box) and runs slot 86. See [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}) section 4 for the charge.
+- OBSERVED: after the check the game charges the cost, spawns the object, registers it, attaches it (copies `GridTransform`, sets `AttachTargetID`, registers the box) and runs slot 86. See [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md) section 4 for the charge.
 - OBSERVED: belt links are not made by a separate simulation command. `ConveyorBuilder.ConfirmBuild` sends build commands, and the link calls (slots 105 and 106) run in the registration path.
 - UNKNOWN: the exact caller of the link calls.
 - OBSERVED: the belt upgrade path (`bUpgrading` with an `UpgradeTarget`) sends `BuildUpgradeInput` (type id `0x2d`) with the ids of the belts under the preview.
@@ -257,7 +257,7 @@ The inner inventory interface (the object at inventory `+0x68`) has count at slo
 - OBSERVED: `AddDisassembleCommand(TargetID, bMass)` queues a `DisassembleInput` (type id `0x2f`, receiver `0`). The world update applies it from the disassemble queue before the build queue.
 - OBSERVED: with `bMass` set and a valid target and player, the game walks all adjacent conveyors (`GetAdjacentConveyors`) and calls slot 123 on each, then removes the target.
 - OBSERVED: slot 123 on a belt drops its `CurrentItem` into a drop object, unlinks both sides (slots 107 and 108, so neighbours fix their head state) and destroys the belt.
-- OBSERVED: the refund is the build cost plus the contents. The refund rules are in [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}) section 3. The machine refund is in slot 123.
+- OBSERVED: the refund is the build cost plus the contents. The refund rules are in [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md) section 3. The machine refund is in slot 123.
 - OBSERVED: there is no `bPlayerDisassembly` test in the simulation's apply loop.
 - INFERRED: the flag is enforced on the client (`BP_PlayerController` and the disassembly mode UI). A modded client, or a call to `AddDisassembleCommand`, may remove machines whose flag is false. Other co-op peers apply the command without that check. Needs a runtime test.
 - OBSERVED: the frame query `CanDisassembleFrame` is true when the frame has no registered machines or children (INFERRED).

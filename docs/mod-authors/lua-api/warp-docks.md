@@ -1,16 +1,14 @@
 ---
-title: Warp and docks
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 7
+title: "Warp and docks"
 ---
 
 # Warp and docks
 
 `warp` sends a ship on a teleport warp and lists sectors. `docks` lists docks. `find_item` looks up an item.
 
-{: .warning }
+::: warning
 **Not verified in game:** through MSCore (Lua API 3). `docks` and `find_item` are also not verified through MSCore.
+:::
 
 ## warp
 

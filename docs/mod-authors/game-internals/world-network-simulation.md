@@ -1,7 +1,5 @@
 ---
-title: World, network and simulation
-parent: Game internals
-nav_order: 2
+title: "World, network and simulation"
 ---
 
 # World, network and simulation
@@ -57,7 +55,7 @@ Build these notes apply to: `MainSequence-Win64-Shipping.exe`, exe size `1492008
 
 - OBSERVED: the world is a tree. There is no territory class.
 
-```
+```text
 StarCluster                 (saved; holds WorldGenParams)
  +- SolarSystem             (an id, for example 6)
      +- SolarSystemSector   (5x5x5 chunks)
@@ -122,7 +120,7 @@ StarCluster                 (saved; holds WorldGenParams)
 - OBSERVED: generator defaults: `AsteroidClasses`, `MediumAsteroidClasses` (a map from item to class), `Resources[]`, `InitialClasses[]`, `MinDistance`, `MaxDistance`, `Constrain Z`.
 - OBSERVED: the rich generator, in outline:
 
-```
+```text
 repeat 5 times:
     GenerateClass(a random or indexed InitialClass)
     GenerateAdjacentClass(a relic station spawner, an icy asteroid,
@@ -254,7 +252,7 @@ OBSERVED unless noted. All are on `DMSPlayerController` unless noted.
 
 INFERRED, built from the observed pieces:
 
-```
+```text
 each peer, every controller tick:
     AddInputCommand puts commands in the pending list
         (type id 0 is dropped)

@@ -1,7 +1,5 @@
 ---
-title: Native C API
-parent: Mod authors
-nav_order: 3
+title: "Native C API"
 ---
 
 # Native C API
@@ -13,11 +11,6 @@ It exports C functions (`MSCore_*`) that other native mods (C++ UE4SS mods) call
 - This counter is separate from the Lua API version (3).
 - Check `MSCore_api()` before you use an export that a later level added.
 
-## Contents
-{: .no_toc }
-
-* TOC
-{:toc}
 
 ## Levels
 
@@ -153,9 +146,11 @@ Every export, in the order of the groups below. Args are listed without the func
 | `MSCore_inv_move_to` | 4 (0.7.5) | `int primary_inv_id, int secondary_inv_id, int slot, int action, int receiver, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | InventoryInput sent to the player object id. Use this for moves. Check with `MSCoreNative_export_ok`. | Not verified in game |
 | `MSCore_inv_split` | 4 (0.7.6) | `int inv_id, int src_slot, int amount, int dst_slot, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Local move of `amount` items to an EMPTY slot of the same inventory. Not a game command. See the notes below. Check with `MSCoreNative_export_ok`. | Not verified in game |
 
-> **Warning:** Receiver `0` is silently dropped by the game, so `MSCore_inv_move` never moves anything.
-> Pass the player object's id as receiver with `MSCore_inv_move_to` (fixed in MSCore 0.7.5).
-> See [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}).
+::: warning
+**Warning:** Receiver `0` is silently dropped by the game, so `MSCore_inv_move` never moves anything.
+Pass the player object's id as receiver with `MSCore_inv_move_to` (fixed in MSCore 0.7.5).
+See [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md).
+:::
 
 ### Notes on the base and level 3 exports
 
@@ -248,7 +243,9 @@ Notes:
 - Probe 2026-11-08: BlockBounds (raw / 65536) are 4x the grid unit horizontally and 2x vertically. Station_01 spans 16, and its blocks sit 4 apart.
 - The game keeps each box slightly under its size, so inclusive overlap checks do not touch.
 
-> **Warning:** Not for mods. `start_mod` and `uninstall_mod` are the UE4SS entry points of the DLL. Do not call them.
+::: warning
+**Warning:** Not for mods. `start_mod` and `uninstall_mod` are the UE4SS entry points of the DLL. Do not call them.
+:::
 
 ## API 8: class names and rocks (0.8.10)
 

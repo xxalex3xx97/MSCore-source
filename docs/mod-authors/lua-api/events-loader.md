@@ -1,8 +1,5 @@
 ---
-title: Events and loader
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 4
+title: "Events and loader"
 ---
 
 # Events and loader
@@ -36,8 +33,9 @@ end)
 
 ## loader
 
-{: .warning }
+::: warning
 **Not verified in game:** the in-game notice path. The Lua functions read rows from the native part, and the update check runs in a background thread of the DLL. The manager update flow was tested.
+:::
 
 | Function | Args | Returns | Notes |
 |---|---|---|---|

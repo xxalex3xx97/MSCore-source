@@ -1,7 +1,5 @@
 ---
-title: Machines, placement and configs
-parent: Game internals
-nav_order: 3
+title: "Machines, placement and configs"
 ---
 
 # Machines, placement and configs
@@ -14,7 +12,7 @@ Notes from reading the game and testing mods in it. Each claim is tagged:
 
 Build these notes apply to: `MainSequence-Win64-Shipping.exe`, exe size `149200896`, Unreal Engine 5.7. Addresses and offsets into game objects are listed in the table at the end. They are build specific and change with every game update. Offsets inside the text are native C++ offsets. They are given where a mod would read or write them.
 
-Inventories, refunds and the build charge are covered in [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}). They are not repeated here.
+Inventories, refunds and the build charge are covered in [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md). They are not repeated here.
 
 ## 1. Number format and object basics
 
@@ -90,8 +88,9 @@ Inventories, refunds and the build charge are covered in [Inventories, refunds a
 - INFERRED: the grid runs first in the step, so a machine that starts working is seen by the grid one step later.
 - INFERRED: the cached solar distance efficiency can be stale after moving to another star.
 
-{: .warning }
+::: warning
 Do not write `Efficiency` on a machine to change its speed. The grid overwrites it every step. Hook the grid update, or the power query, instead.
+:::
 
 ## 4. Footprints, grid and rotation
 
@@ -141,12 +140,13 @@ Do not write `Efficiency` on a machine to change its speed. The grid overwrites 
 - UNKNOWN: what the machine placement validation checks. Grid occupancy, bounds and power are candidates, none confirmed.
 - UNKNOWN: what a value of `AttachTargetID` is for floors and platforms. Candidates are a station id, a platform id or a frame id.
 
-{: .warning }
+::: warning
 A mod that places machines must check floor bounds, parity and overlap itself. If it does not, the game places machines outside floors or on top of each other.
+:::
 
 ### Disassembly
 
-- OBSERVED: `DisassembleInput` has `TargetId` (`int32`) and `bMass` (byte). The sim looks up the target and the sending player, then runs the machine's disassembly and refund steps. The refund rules are on the [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}) page.
+- OBSERVED: `DisassembleInput` has `TargetId` (`int32`) and `bMass` (byte). The sim looks up the target and the sending player, then runs the machine's disassembly and refund steps. The refund rules are on the [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md) page.
 - OBSERVED: upgrading an existing machine uses `BuildUpgradeInput` (type `0x2d`: upgrade Buildable and machine ids). It keeps the machine's config by serializing it and applying it again.
 
 ## 6. Config bytes (`SerializedMachineConfig`)
@@ -221,8 +221,9 @@ A mod that places machines must check floor bounds, parity and overlap itself. I
 
 All of these are `InputCommand` subclasses. The base is `0x40` bytes: type id at `+0x28`, sender at `+0x30`, receiver at `+0x38`. The receiver applies the command through its command handler (vtable offset `0x2c8`, see the reference table). The handler for recipe machines is a different function from the grid and world code.
 
-{: .warning }
+::: warning
 Commands you create with `NewObject` need the type id at `+0x28` written by hand. Commands made by the game's factory functions (`CreateInput*`) already have it. A type id of 0 is dropped.
+:::
 
 ### Command type ids
 

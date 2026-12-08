@@ -1,7 +1,5 @@
 ---
-title: Troubleshooting
-parent: Players
-nav_order: 3
+title: "Troubleshooting"
 ---
 
 # Troubleshooting
@@ -27,8 +25,9 @@ nav_order: 3
 | UE4SS log | The `ue4ss` folder in the game (`Windows\MainSequence\Binaries\Win64\ue4ss`) | Output of UE4SS and every mod, including `[MSCore]` lines. The file name is `UE4SS.log` by UE4SS default. |
 | Selfcheck log | `ue4ss\Mods\MSCore\selfcheck.log` | Result of the MSCore self check. Written about 8 seconds after a world loads. |
 
-{: .warning }
+::: warning
 **Not verified in game:** the UE4SS log file name and location for this install.
+:::
 
 ## Reading selfcheck.log
 

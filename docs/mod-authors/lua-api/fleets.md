@@ -1,7 +1,5 @@
 ---
-title: Fleets
-parent: Lua API
-grand_parent: Mod authors
+title: "Fleets"
 ---
 
 # Fleets: MSCore.fleets

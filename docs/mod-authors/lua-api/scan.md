@@ -1,16 +1,14 @@
 ---
-title: Scan and chunks
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 10
+title: "Scan and chunks"
 ---
 
 # Scan and chunks
 
 `MSCore.scan` lists the ships, resource asteroids or stations in the world. `MSCore.chunks` keeps the chunks around a point loaded, so far-away objects stay in the world.
 
-{: .warning }
+::: warning
 **Not verified in game.** Both need the native DLL (native API 3).
+:::
 
 ## scan
 

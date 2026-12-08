@@ -1,15 +1,14 @@
 ---
-title: Patching paks
-parent: Mod authors
-nav_order: 5
+title: "Patching paks"
 ---
 
 # Patching paks
 
 How to ship a pak mod for Main Sequence Demo: a cooked package that adds or changes blocks, machines, windows or research. Everything here is proven in this repo unless marked **untested**.
 
-{: .important }
+::: warning
 **Game closed, back up first.** Tasklist the game yourself before you copy into the Paks folder. Keep a backup of the Paks folder. Use the same pak names when you replace a pak.
+:::
 
 ## Pak naming and chunks
 
@@ -41,8 +40,9 @@ Tool: `retoc.exe` (build it from the retoc source, or use your own copy).
 - Extract vanilla or a pak to read it: `retoc to-legacy <Paks dir> <out dir>`.
 - List: `retoc list --path --size UTOC`.
 
-{: .note }
+::: info
 Mesh cooks disagree in the logs. The Blueprint Unit mesh (pak 97) was cooked with `-unversioned`. The working cube test (pak 97 and 100) packed clone packages with `UE5_6`. Check your own cook flags and let `retoc verify` plus an in-game load decide. Do not guess a flag.
+:::
 
 ## Cloning a vanilla uasset (same-length rename)
 
@@ -61,7 +61,7 @@ Do not ship `DAT_BuildingBlockRegistry` or `RSC_*` overrides in a mod pak. Two p
 MSCore.blocks.register({ class = "/Game/.../BPO_X.BPO_X_C", research = "RSC_ComputationScience" })
 ```
 
-See [Blocks and research]({{ site.baseurl }}{% link mod-authors/lua-api/blocks.md %}). The research step is untested in game.
+See [Blocks and research](/mod-authors/lua-api/blocks.md). The research step is untested in game.
 
 ### Legacy: one-registry rule
 

@@ -1,15 +1,12 @@
 ---
-title: Native bridge
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 8
+title: "Native bridge"
 ---
 
 # Native bridge
 
 `MSCore.native` is `nil` when the DLL is not loaded. Otherwise it has the fields below. Each one is the raw `MSCoreNative_*` global.
 
-For the C side of the same exports, see [Native C API]({{ site.baseurl }}{% link mod-authors/native-api.md %}).
+For the C side of the same exports, see [Native C API](/mod-authors/native-api.md).
 
 ## Functions
 
@@ -101,8 +98,10 @@ For the C side of the same exports, see [Native C API]({{ site.baseurl }}{% link
 - `native.refund_enable` is a probe log switch. `true` validates, installs the hooks and turns the `PROBE ...` log lines on. `false` turns them off.
   - Default off. Also on when `Mods/MSCore/refund_probe.txt` exists.
 
-> **Known limitation: co-op.** The redirect decides from sim state only, but the game is lockstep. A client without the hook would put refund and charge in different inventories and desync.
-> Every player needs the same MSCore version with the redirect on, and the pak with `BP_BPUnitStoreObj_01_C`. Designer and teardown paths are untested.
+::: warning
+**Known limitation: co-op.** The redirect decides from sim state only, but the game is lockstep. A client without the hook would put refund and charge in different inventories and desync.
+Every player needs the same MSCore version with the redirect on, and the pak with `BP_BPUnitStoreObj_01_C`. Designer and teardown paths are untested.
+:::
 
 ## Example
 

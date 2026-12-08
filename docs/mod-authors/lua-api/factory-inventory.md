@@ -1,15 +1,12 @@
 ---
-title: Factory and inventory
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 13
+title: "Factory and inventory"
 ---
 
 # Factory and inventory
 
-Two optional modules, installed by `mscore.lua` when their file loads: `MSCore.inv` (`mscore_inv.lua`) and `MSCore.factory` (`mscore_factory.lua`). Native wrappers that the factory module uses are in `MSCore.factory_native`, which is the same table as `MSCore.factory.native`. Every name is in the [API index]({{ site.baseurl }}{% link mod-authors/api-index.md %}).
+Two optional modules, installed by `mscore.lua` when their file loads: `MSCore.inv` (`mscore_inv.lua`) and `MSCore.factory` (`mscore_factory.lua`). Native wrappers that the factory module uses are in `MSCore.factory_native`, which is the same table as `MSCore.factory.native`. Every name is in the [API index](/mod-authors/api-index.md).
 
-Station and inventory writes change what the player owns. Read [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}) first.
+Station and inventory writes change what the player owns. Read [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md) first.
 
 ## MSCore.inv
 
@@ -69,7 +66,7 @@ Loaded by `mscore.lua` through `load_optional("mscore_factory")`. Parsers turn t
 
 ## factory_native (native writes)
 
-All of these need the DLL and return `true`, or `nil, err` / `false, err`. Each name here is the Lua wrapper in `mscore.lua`. The `MSCoreNative_*` global behind it is in the [native bridge]({{ site.baseurl }}{% link mod-authors/lua-api/native-bridge.md %}) page.
+All of these need the DLL and return `true`, or `nil, err` / `false, err`. Each name here is the Lua wrapper in `mscore.lua`. The `MSCoreNative_*` global behind it is in the [native bridge](/mod-authors/lua-api/native-bridge.md) page.
 
 | Function | Args | Returns | Native API | Notes |
 |---|---|---|---|---|

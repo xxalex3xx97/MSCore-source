@@ -1,7 +1,5 @@
 ---
-title: Removing a mod - saves
-parent: Mod authors
-nav_order: 7
+title: "Removing a mod - saves"
 ---
 
 # Removing a mod: saves
@@ -14,7 +12,7 @@ MSCore Manager fixes the saves when the player presses **Remove mod** (also `MSC
 
 Add one line per class to your `mscore.mod` (repeatable, old managers ignore it):
 
-```
+```text
 save_scrub=<your class path>><stock class path>
 ```
 
@@ -22,14 +20,14 @@ Paths are written exactly as the save's class table has them. Both lines below a
 
 MiningBenchMod:
 
-```
+```text
 save_scrub=/Game/Blueprints/BuildingBlocks/BPO_MinerModuleBlock.BPO_MinerModuleBlock_C>/Game/Blueprints/BuildingBlocks/BPO_WorkstationBlock.BPO_WorkstationBlock_C
 save_scrub=/Game/Blueprints/Machines/BPO_MiningMod.BPO_MiningMod_C>/Game/Blueprints/Machines/BPO_Workbench.BPO_Workbench_C
 ```
 
 BlueprintUnit:
 
-```
+```text
 save_scrub=/Game/Blueprints/BuildingBlocks/BPO_BlueprintUnit.BPO_BlueprintUnit_C>/Game/Blueprints/BuildingBlocks/BPO_CommandModule.BPO_CommandModule_C
 save_scrub=/Game/Blueprints/Machines/BP_BPUnitStoreObj_01.BP_BPUnitStoreObj_01_C>/Game/Blueprints/Machines/BP_ContainerObject_2.BP_ContainerObject_2_C
 ```

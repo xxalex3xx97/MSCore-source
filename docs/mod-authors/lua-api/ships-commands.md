@@ -1,8 +1,5 @@
 ---
-title: Ships and commands
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 5
+title: "Ships and commands"
 ---
 
 # Ships and commands
@@ -13,8 +10,9 @@ nav_order: 5
 
 Read-only. The ship list is cached for 5 seconds. Every entry is checked with `safe.valid` before use.
 
-{: .warning }
+::: warning
 **Not verified in game:** this module.
+:::
 
 | Function | Args | Returns | Notes |
 |---|---|---|---|
@@ -57,11 +55,13 @@ Thin wrappers over the factory natives. The glue table is `MSCore.factory_native
 | `factory_native.pending` | `station, apply, reset, primary, player, editing` | `true` or `nil, err` | 0.8.0: PendingBlueprintInput to the station. Exactly one of `apply` / `reset` is `true`. `apply` needs `primary` and `player` > 0. `editing` = block id or `0`. Needs MSCore 0.8.0 DLL. |
 | `factory_native.read_block_class` | `classPath` | `info` or `nil, err` | 0.8.0: class defaults of a BuildingBlockObject class. `info` = `{station, ship, machines, min, max, cost}`, `min` / `max` = `{x,y,z}` raw bounds, `cost` = `{{item, amount}}`. Needs MSCore 0.8.0 DLL. |
 
-{: .warning }
-Receiver `0` is silently dropped by the game; pass the player object's id as receiver (fixed in MSCore 0.7.5). See [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %}).
+::: warning
+Receiver `0` is silently dropped by the game; pass the player object's id as receiver (fixed in MSCore 0.7.5). See [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md).
+:::
 
-{: .warning }
+::: warning
 **Not verified in game:** the factory natives and `send_typed`.
+:::
 
 ## steer
 
@@ -73,8 +73,9 @@ Needs the native DLL.
 | `steer.stop` | `id` | `ok, err` | Same as `aim(id, 0, 0)`. The throttle is not changed. |
 | `steer.throttle` | `id, delta` | `ok, err` | Sends a throttle step of `delta` (integer) to ship `id`. |
 
-{: .warning }
+::: warning
 **Not verified in game:** `aim` and `throttle` through MSCore.
+:::
 
 ## Example
 
