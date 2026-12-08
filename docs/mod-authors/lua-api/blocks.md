@@ -1,19 +1,18 @@
 ---
-title: Blocks and research
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 11
+title: "Blocks and research"
 ---
 
 # Blocks and research
 
 `blocks` adds a block to the game's building block list (the `BuildingBlockRegistry` asset) and, optionally, to a research unlock list, at runtime from Lua. No registry or `RSC_*` pak is needed. API 3.
 
-{: .warning }
+::: warning
 **Untested in game.** The module is unit-tested outside the game only (`mods/MSCore/tests/test_blocks.lua`). The probes P1-P4 below are not run yet. Unproven in game: the registry TArray append and the research append. Before relying on either, call `MSCore.blocks.debug_dump()` and do one trial append in a dev build.
+:::
 
-{: .warning }
+::: warning
 **Research append is opt-in and co-op unsafe until proven.** It edits the research data locally. If the simulation reads `Unlocks`, a player without the mod diverges from one with it. Every player in a session needs the mod (see the section below).
+:::
 
 ## Register a block
 
@@ -106,7 +105,7 @@ The TArray append (`BuildingBlockRegistry` category `Classes`) is unproven: it m
 
 - Mining Unit and Blueprint Unit still ship their own registry and research overrides (chunk 100 registry). They are **not migrated yet**.
 - After P1-P4 pass: remove their `DAT_BuildingBlockRegistry` and `RSC_*` entries from the pak and call `MSCore.blocks.register` from their Lua instead. Set `allow_research` only if the research step is needed and the co-op rule above is met.
-- Until then, keep the legacy one-registry rule in [Patching paks]({{ site.baseurl }}{% link mod-authors/patching-paks.md %}).
+- Until then, keep the legacy one-registry rule in [Patching paks](/mod-authors/patching-paks.md).
 
 ## Caps, kill switch, names (0.8.10)
 

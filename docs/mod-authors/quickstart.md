@@ -1,14 +1,12 @@
 ---
-title: Quickstart
-parent: Mod authors
-nav_order: 1
+title: "Quickstart"
 ---
 
 # Quickstart
 
 ## 1. Install MSCore for testing
 
-Follow [Getting started]({{ site.baseurl }}{% link players/getting-started.md %}) for the manager, or copy the `Mods\MSCore` folder into `ue4ss\Mods\` by hand.
+Follow [Getting started](/players/getting-started.md) for the manager, or copy the `Mods\MSCore` folder into `ue4ss\Mods\` by hand.
 
 ## 2. Order in mods.txt
 
@@ -43,11 +41,11 @@ local id = MSCore.events.on("tick", function()  -- every 250 ms, game thread
 end)
 ```
 
-`events.on` only accepts `"tick"` (Lua API 1 to 3). `events.off(id)` removes the callback. See [Events and loader]({{ site.baseurl }}{% link mod-authors/lua-api/events-loader.md %}).
+`events.on` only accepts `"tick"` (Lua API 1 to 3). `events.off(id)` removes the callback. See [Events and loader](/mod-authors/lua-api/events-loader.md).
 
 ## 5. Check it runs
 
-Start the game, load a world, wait about 8 seconds, then read `Mods\MSCore\selfcheck.log`. Every line should be `OK` or `SKIP`. See [Troubleshooting]({{ site.baseurl }}{% link players/troubleshooting.md %}) for `BROKEN` and `CHANGED`.
+Start the game, load a world, wait about 8 seconds, then read `Mods\MSCore\selfcheck.log`. Every line should be `OK` or `SKIP`. See [Troubleshooting](/players/troubleshooting.md) for `BROKEN` and `CHANGED`.
 
 ## Rules to follow
 
@@ -56,4 +54,4 @@ Start the game, load a world, wait about 8 seconds, then read `Mods\MSCore\selfc
 - Read the game's class names from `MSCore.resolve`. Do not hard-code them in your mod.
 - Command functions send game input. Only call them on purpose.
 
-Full list of functions: [Lua API]({{ site.baseurl }}{% link mod-authors/lua-api.md %}). Short list: [Quick reference]({{ site.baseurl }}{% link quick-reference.md %}).
+Full list of functions: [Lua API](/mod-authors/lua-api.md). Short list: [Quick reference](/quick-reference.md).

@@ -1,8 +1,5 @@
 ---
-title: Units and hacks
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 9
+title: "Units and hacks"
 ---
 
 # Units and hacks
@@ -11,8 +8,9 @@ nav_order: 9
 
 ## units
 
-{: .warning }
+::: warning
 **Not verified in game:** no consumer yet.
+:::
 
 | Field or function | Args | Returns | Notes |
 |---|---|---|---|

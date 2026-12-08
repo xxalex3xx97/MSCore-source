@@ -1,7 +1,5 @@
 ---
-title: Ships, AI orders and combat
-parent: Game internals
-nav_order: 5
+title: "Ships, AI orders and combat"
 ---
 
 # Ships, AI orders and combat
@@ -23,8 +21,9 @@ Build these notes apply to: `MainSequence-Win64-Shipping.exe`, exe size `1492008
 - OBSERVED: combat is 100% simulation (deterministic, lockstep, saved). The Blueprint actors (`BP_RelicCrescent` and others) only show effects, markers and sounds.
 - OBSERVED: the only safe way to change AI or combat state from a mod is an input command through `DMSPlayerController:AddInputCommand`, or a controller function that queues one.
 
-{: .warning }
+::: warning
 Never write ship properties from a mod (`Orders`, `CurrentOrderIndex`, `bAutopilot`, `TargetDockID`, `Health`, `Shields`, `Hull`, `Weapons`, `Target`). The simulation is lockstep, every peer simulates everything, and a local write desyncs co-op. Use commands.
+:::
 
 ## 2. Where the AI runs
 
@@ -234,7 +233,7 @@ An order with no conditions finishes the same tick the ship docks.
 
 | Order | True when |
 |---|---|
-| `WaitOrder` | the ship's count of `Item` compared with `Amount` by `Comparison`: LESS n<Amount, LESSEQUAL n<=Amount, EQUAL n==Amount, GREATEREQUAL n>=Amount, GREATER n>Amount. Invalid item or ship gives false. |
+| `WaitOrder` | the ship's count of `Item` compared with `Amount` by `Comparison`: LESS n&lt;Amount, LESSEQUAL n<=Amount, EQUAL n==Amount, GREATEREQUAL n>=Amount, GREATER n>Amount. Invalid item or ship gives false. |
 | `LoadItemsOrder` | count of `Item` is at least `Amount` ("wait until loaded") |
 | `UnloadItemsOrder` | count of `Item` is 0 or less ("wait until unloaded") |
 | `WaitForTimeOrder` | `Progress` has reached `MaxProgress`. Then `Progress` is reset to 0 and it returns true. Otherwise `Progress` goes up by 1 and it returns false. |
@@ -555,8 +554,9 @@ Controller functions: `AddWeaponInputCommand`, `AddCycleTargetCommand`, `AddRepa
 - INFERRED: the simplest "ship under attack" signal is `IsShipInCombat()` plus a drop in `Health`. `IsShipInCombat` is true when `TargettedBy.Num() > 0`.
 - OBSERVED: a probe showed `Health` 350 equal to `GetCurrentHull` 350, `MaxHealth` 500, `Hull` raw value 350 times 65536, `MaxShields` 0 (no shield generators), damage seen as Health 350 to 320, `MinorDamage` rising with hits, and `IsShipInCombat()` = 1 with `TargettedBy` listing the enemies while attacked.
 
-{: .warning }
+::: warning
 Sending `ShipFiringInput` every tick adds one command per frame to the sync buffer (INFERRED). Send on change only.
+:::
 
 ### 9.2 Hull, health and shields
 

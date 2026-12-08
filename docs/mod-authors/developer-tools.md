@@ -1,15 +1,15 @@
 ---
-title: Developer tools
-parent: Mod authors
-nav_order: 12
+title: "Developer tools"
 ---
 
 # Developer tools
 
-> **Developer diagnostics: not for normal play.**
-> Everything on this page is for mod developers testing against a live game.
-> DevEval and the body teleport are off unless `dev.eval` is `true` in `Mods\MSCore\config.json`.
-> Do not ship a release that turns them on for players. Co-op sessions refuse the body teleport.
+::: warning
+**Developer diagnostics: not for normal play.**
+Everything on this page is for mod developers testing against a live game.
+DevEval and the body teleport are off unless `dev.eval` is `true` in `Mods\MSCore\config.json`.
+Do not ship a release that turns them on for players. Co-op sessions refuse the body teleport.
+:::
 
 Status key used below: **live** = run in the game by the author; **not live** = code only, or the source gives no live result.
 
@@ -120,7 +120,7 @@ Gate and checks: `MSCoreNative_option("dev.eval")` must be `true`. Co-op is refu
 
 Verified value from the source comment (probe 2026-12-07, error 0.01 uu):
 
-```
+```text
 actor_cm = (Chunk * 2048 + station.Location + Rotate(station.Quat, LocalLocation)) * 100
 ```
 
@@ -145,7 +145,7 @@ Source: `Mods\MSCore\Scripts\selfcheck.lua`, started by `main.lua` about 8 s aft
 
 Output goes to the UE4SS log with a `[MSCore]` prefix and to `Mods\MSCore\selfcheck.log` (overwritten each run). Format:
 
-```
+```text
 MSCore <version> api <n> selfcheck <yyyy-mm-dd hh:mm:ss>
 <check name, padded to 24>  <OK|BROKEN|SKIP|CHANGED>  <detail>
 ...
@@ -171,12 +171,14 @@ Not verified: the check list above is taken from the source file, not from a liv
 
 Belongs to the MSFleet mod, not to MSCore. Taken from the project brief (2026-12-08): FleetUI dev window with Run, Stop, Restore now and Resume; report written to `Mods\MSFleet\logs\FleetSelfTest-<date>.txt`; steps A to G; it uses the inventory ids of `MSCore_ship_inv_ids` (API 33) and it restores what it touches.
 
-> **Warning:** The MSFleet source was not read in this pass.
-> Steps A to G, the restore rules and the report layout are **not verified** here.
-> Read the MSFleet repository docs before you rely on them.
+::: warning
+**Warning:** The MSFleet source was not read in this pass.
+Steps A to G, the restore rules and the report layout are **not verified** here.
+Read the MSFleet repository docs before you rely on them.
+:::
 
 ## Related
 
-- [API index]({{ site.baseurl }}{% link mod-authors/api-index.md %})
-- [Native C API]({{ site.baseurl }}{% link mod-authors/native-api.md %}) (`MSCore_api` 33, inventory ids API 33)
-- [Changelog]({{ site.baseurl }}{% link changelog.md %})
+- [API index](/mod-authors/api-index.md)
+- [Native C API](/mod-authors/native-api.md) (`MSCore_api` 33, inventory ids API 33)
+- [Changelog](/changelog.md)

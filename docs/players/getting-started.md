@@ -1,7 +1,5 @@
 ---
-title: Getting started
-parent: Players
-nav_order: 1
+title: "Getting started"
 ---
 
 # Getting started
@@ -74,7 +72,8 @@ At start the manager looks, in the background, for a newer `MSCoreManager.exe` i
 
 ## 7. Start the game
 
-Load a world and wait about 8 seconds. MSCore writes `ue4ss\Mods\MSCore\selfcheck.log`. Open it to see whether the check passed. See [Troubleshooting]({{ site.baseurl }}{% link players/troubleshooting.md %}) if it did not.
+Load a world and wait about 8 seconds. MSCore writes `ue4ss\Mods\MSCore\selfcheck.log`. Open it to see whether the check passed. See [Troubleshooting](/players/troubleshooting.md) if it did not.
 
-{: .warning }
+::: warning
 **Not verified in game:** the in-game update notice line in the UE4SS log. The manager update flow was tested with the game closed.
+:::

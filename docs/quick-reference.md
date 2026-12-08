@@ -1,11 +1,10 @@
 ---
-title: Quick reference
-nav_order: 4
+title: "Quick reference"
 ---
 
 # Quick reference
 
-The most used calls, grouped. Each name links to the full page in the [Lua API]({{ site.baseurl }}{% link mod-authors/lua-api.md %}) or the [Native C API]({{ site.baseurl }}{% link mod-authors/native-api.md %}).
+The most used calls, grouped. Each name links to the full page in the [Lua API](/mod-authors/lua-api.md) or the [Native C API](/mod-authors/native-api.md).
 
 ## Start a mod
 
@@ -106,9 +105,10 @@ MSCore.require(1)
 | **Rollback** | Restore the last backup. |
 | **Remove mod** | Remove a mod's files. |
 
-{: .note }
-Close the game before install, add, remove or rollback. See [Getting started]({{ site.baseurl }}{% link players/getting-started.md %}).
+::: info
+Close the game before install, add, remove or rollback. See [Getting started](/players/getting-started.md).
+:::
 
 ## Game internals
 
-Commands, inventories, refunds and builds work in ways that surprise mod authors. Read [Game internals]({{ site.baseurl }}{% link mod-authors/game-internals.md %}) before you move items or place machines from a mod.
+Commands, inventories, refunds and builds work in ways that surprise mod authors. Read [Game internals](/mod-authors/game-internals.md) before you move items or place machines from a mod.

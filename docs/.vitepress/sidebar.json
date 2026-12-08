@@ -1,0 +1,166 @@
+[
+ {
+  "text": "Home",
+  "link": "/"
+ },
+ {
+  "text": "Players",
+  "link": "/players",
+  "items": [
+   {
+    "text": "Getting started",
+    "link": "/players/getting-started"
+   },
+   {
+    "text": "Safety",
+    "link": "/players/safety"
+   },
+   {
+    "text": "Troubleshooting",
+    "link": "/players/troubleshooting"
+   }
+  ],
+  "collapsed": true
+ },
+ {
+  "text": "Mod authors",
+  "link": "/mod-authors",
+  "items": [
+   {
+    "text": "Quickstart",
+    "link": "/mod-authors/quickstart"
+   },
+   {
+    "text": "Lua API",
+    "link": "/mod-authors/lua-api",
+    "items": [
+     {
+      "text": "Core",
+      "link": "/mod-authors/lua-api/core"
+     },
+     {
+      "text": "Safe and objects",
+      "link": "/mod-authors/lua-api/safe-objects"
+     },
+     {
+      "text": "UI",
+      "link": "/mod-authors/lua-api/ui"
+     },
+     {
+      "text": "Events and loader",
+      "link": "/mod-authors/lua-api/events-loader"
+     },
+     {
+      "text": "Ships and commands",
+      "link": "/mod-authors/lua-api/ships-commands"
+     },
+     {
+      "text": "Orders and filters",
+      "link": "/mod-authors/lua-api/orders-filters"
+     },
+     {
+      "text": "Warp and docks",
+      "link": "/mod-authors/lua-api/warp-docks"
+     },
+     {
+      "text": "Native bridge",
+      "link": "/mod-authors/lua-api/native-bridge"
+     },
+     {
+      "text": "Units and hacks",
+      "link": "/mod-authors/lua-api/units-hacks"
+     },
+     {
+      "text": "Scan and chunks",
+      "link": "/mod-authors/lua-api/scan"
+     },
+     {
+      "text": "Blocks and research",
+      "link": "/mod-authors/lua-api/blocks"
+     },
+     {
+      "text": "Factory and inventory",
+      "link": "/mod-authors/lua-api/factory-inventory"
+     },
+     {
+      "text": "Fleets",
+      "link": "/mod-authors/lua-api/fleets"
+     }
+    ],
+    "collapsed": true
+   },
+   {
+    "text": "Native C API",
+    "link": "/mod-authors/native-api"
+   },
+   {
+    "text": "Publishing a mod",
+    "link": "/mod-authors/publishing"
+   },
+   {
+    "text": "Patching paks",
+    "link": "/mod-authors/patching-paks"
+   },
+   {
+    "text": "Game internals",
+    "link": "/mod-authors/game-internals",
+    "items": [
+     {
+      "text": "Inventories, refunds and builds",
+      "link": "/mod-authors/game-internals/inventories-refunds-builds"
+     },
+     {
+      "text": "World, network and simulation",
+      "link": "/mod-authors/game-internals/world-network-simulation"
+     },
+     {
+      "text": "Machines, placement and configs",
+      "link": "/mod-authors/game-internals/machines-and-configs"
+     },
+     {
+      "text": "Logistics, belts and docks",
+      "link": "/mod-authors/game-internals/logistics"
+     },
+     {
+      "text": "Ships, AI orders and combat",
+      "link": "/mod-authors/game-internals/ships-ai-combat"
+     },
+     {
+      "text": "Navigation, warp and saves",
+      "link": "/mod-authors/game-internals/navigation-and-saves"
+     },
+     {
+      "text": "UI, widgets, actors and custom blocks",
+      "link": "/mod-authors/game-internals/ui-widgets-and-blocks"
+     }
+    ],
+    "collapsed": true
+   },
+   {
+    "text": "Removing a mod - saves",
+    "link": "/mod-authors/save-scrub"
+   },
+   {
+    "text": "API index",
+    "link": "/mod-authors/api-index"
+   },
+   {
+    "text": "Developer tools",
+    "link": "/mod-authors/developer-tools"
+   }
+  ],
+  "collapsed": true
+ },
+ {
+  "text": "Quick reference",
+  "link": "/quick-reference"
+ },
+ {
+  "text": "Glossary",
+  "link": "/glossary"
+ },
+ {
+  "text": "Changelog",
+  "link": "/changelog"
+ }
+]

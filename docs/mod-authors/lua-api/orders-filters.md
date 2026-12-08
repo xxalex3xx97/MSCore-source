@@ -1,16 +1,14 @@
 ---
-title: Orders and filters
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 6
+title: "Orders and filters"
 ---
 
 # Orders and filters
 
 `orders` manages ship orders and autopilot. `filters` sets logistic filter rows. Both need the native DLL, and every function returns `ok, err`.
 
-{: .warning }
+::: warning
 **Not verified in game:** through MSCore (Lua API 3).
+:::
 
 ## orders
 
@@ -46,4 +44,4 @@ end
 ## Gotchas
 
 - `orders.new` does not return the new order id.
-- `orders.autopilot` takes a boolean. The native `autopilot` takes `0` or `1` (see [Native bridge]({{ site.baseurl }}{% link mod-authors/lua-api/native-bridge.md %})).
+- `orders.autopilot` takes a boolean. The native `autopilot` takes `0` or `1` (see [Native bridge](/mod-authors/lua-api/native-bridge.md)).

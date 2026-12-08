@@ -1,7 +1,5 @@
 ---
-title: Navigation, warp and saves
-parent: Game internals
-nav_order: 6
+title: "Navigation, warp and saves"
 ---
 
 # Navigation, warp and saves
@@ -19,10 +17,11 @@ Build these notes apply to: `MainSequence-Win64-Shipping.exe`, exe size `1492008
 - OBSERVED: everything that moves a ship is native code in `/Script/MainSequence`, on the sim object `DMSPlayerShipObject`. Player ships and AI ships are the **same class**. The pilot only decides who sends the commands.
 - OBSERVED: the ship Blueprints (`BP_Scout`, `BP_Prospector`, `BP_Gallant`, `BP_PilotConsole`, `BP_PlayerController`) only wire input and play audio and particles.
 - OBSERVED: every state change goes through an input command. The path is: UI or Lua, then `DMSPlayerController`, then `AddInputCommand(receiverId, cmd)`, then the controller's queue, then the sim's command processing, then the ship's command handler.
-- OBSERVED: the sim is lockstep (see [Inventories, refunds and builds]({{ site.baseurl }}{% link mod-authors/game-internals/inventories-refunds-builds.md %})).
+- OBSERVED: the sim is lockstep (see [Inventories, refunds and builds](/mod-authors/game-internals/inventories-refunds-builds.md)).
 
-{: .warning }
+::: warning
 Do not write ship properties (throttle, dock, jump target) from a mod. A local write changes only your copy. Other peers do not see it, the sim overwrites it, and a co-op session desyncs. Send commands.
+:::
 
 ## 2. Sectors, coordinates and chunks
 
@@ -246,8 +245,9 @@ The root class is exactly `SaveableRoot`. Fields in order:
 - OBSERVED: root child counts seen: 6, 8, 9, 13, 14.
 - OBSERVED: the same code path serves save and load. The direction comes from the archive flags.
 
-{: .warning }
+::: warning
 **There is no length prefix on any record.** An unknown class cannot be skipped. A reader needs the exact serializer of every class, including the native parent of every Blueprint class.
+:::
 
 ### How classes serialize
 
@@ -320,8 +320,9 @@ Load order, from `LoadExistingGame`:
 
 ## 11. What a mod must not hand-edit
 
-{: .warning }
+::: warning
 Never edit a `_S.sav` by hand. Every node is positional and has no length. Adding or deleting one object means rewriting the whole object stream. One wrong byte shifts everything after it, with no recovery. Reading past the end sets the archive error flag.
+:::
 
 To change objects safely you would need to:
 

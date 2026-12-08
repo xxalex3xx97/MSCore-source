@@ -1,8 +1,5 @@
 ---
-title: Safe and objects
-parent: Lua API
-grand_parent: Mod authors
-nav_order: 2
+title: "Safe and objects"
 ---
 
 # Safe and objects
