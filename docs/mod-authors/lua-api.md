@@ -4,7 +4,7 @@ title: "Lua API"
 
 # Lua API
 
-Lua API version: **3** (separate counter from the native API, which is 34). Module version: **0.10.1**. Every name in one list: [API index](/mod-authors/api-index.md). API 2 adds the `factory`, `inv` and `wbp` modules (`MSCore.factory`, `MSCore.inv`, `MSCore.wbp`). API 3 adds `blocks` (`MSCore.blocks`). Load it with `require("mscore")` after the path header in the [Quickstart](/mod-authors/quickstart.md).
+Lua API version: **3** (separate counter from the native API, which is 35). Module version: **0.10.2**. Every name in one list: [API index](/mod-authors/api-index.md). API 2 adds the `factory`, `inv` and `wbp` modules (`MSCore.factory`, `MSCore.inv`, `MSCore.wbp`). API 3 adds `blocks` (`MSCore.blocks`). Load it with `require("mscore")` after the path header in the [Quickstart](/mod-authors/quickstart.md).
 
 ## Modules at a glance
 
