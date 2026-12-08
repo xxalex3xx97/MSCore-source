@@ -36,10 +36,39 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 .anchor-heading svg { fill: var(--accent-hi); }
 .text-delta { color: var(--dim); }
 
+// overflow guard: nothing may widen the page; wide things scroll in their own box
+html, body { max-width: 100%; overflow-x: hidden; }
+.main, .main-content-wrap, .main-content, .main-content main { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.main-content { overflow-wrap: anywhere; }
+.main-content :not(pre) > code { overflow-wrap: anywhere; word-break: break-word; }
+div.highlighter-rouge, figure.highlight { max-width: 100%; }
+div.highlighter-rouge .highlight, pre.highlight { overflow-x: auto; max-width: 100%; }
+.main-content img, .main-content iframe, .main-content video { max-width: 100%; height: auto; }
+@media (max-width: 49.99rem) { .main-content-wrap { padding: 1rem 1rem 2rem; } th { white-space: normal; } }
+
 // landing: first h1 gradient + lead paragraph (no markdown edits)
-.main-content > h1:first-child { position: relative; background: linear-gradient(120deg, #fff 20%, var(--accent-hi) 75%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-.main-content > h1:first-child + p { font-size: 1.2rem; line-height: 1.6; color: var(--dim); max-width: 60ch; }
-.main-content > h1:first-child + p::after { content: ""; display: block; width: 3rem; height: 3px; margin-top: 1.4rem; border-radius: 2px; background: var(--accent); }
+.main-content main > h1:first-child { position: relative; width: fit-content; max-width: 100%; background: linear-gradient(120deg, #fff 20%, var(--accent-hi) 75%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.main-content main > h1:first-child + p { font-size: 1.2rem; line-height: 1.6; color: #b9bfd1; max-width: 60ch; }
+.main-content main > h1:first-child + p::after { content: ""; display: block; width: 3rem; height: 3px; margin-top: 1.4rem; border-radius: 2px; background: var(--accent); }
+
+// table of contents: compact label + 2 levels, 2 columns
+#markdown-toc { list-style: none; margin: 0 0 2rem; font-size: .88rem; line-height: 1.4; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: .9rem 1.1rem; }
+#markdown-toc ul, #markdown-toc li { list-style: none !important; padding-left: 0; margin-left: 0; }
+#markdown-toc li::before, #markdown-toc li::marker { content: none; }
+@media (max-width: 49.99rem) { #markdown-toc { max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; } }
+#markdown-toc li { margin: 0; padding: .12rem 0; }
+#markdown-toc li + li { margin-top: 0; }
+#markdown-toc > li > ul { padding: 0; margin-top: .4rem; column-width: 17rem; column-gap: 2rem; }
+#markdown-toc > li > ul > li { break-inside: avoid; }
+#markdown-toc ul ul ul { display: none; }
+#markdown-toc ul ul { margin: .1rem 0 .3rem .9rem; }
+#markdown-toc ul ul a { color: var(--dim); }
+#markdown-toc a { border-bottom: 0 !important; }
+.main-content h2#contents, .main-content h2#table-of-contents { font-size: .75rem !important; text-transform: uppercase; letter-spacing: .09em; color: var(--dim); border-top: 0; padding-top: 0; margin: 1.6em 0 .6em; }
+
+// tables keep words whole; the wrapper scrolls sideways instead
+.table-wrapper, table { overflow-wrap: normal; }
+.main-content td code, .main-content th code { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
 
 // links
 .main-content a:not(.btn):not(.anchor-heading) { color: var(--accent-hi); background-image: none; text-decoration: none; border-bottom: 1px solid rgba(139, 149, 255, .35); transition: color .15s, border-color .15s; }
