@@ -176,7 +176,7 @@ The release must also carry `manifest.txt` (`releases/latest/download/manifest.t
 - `warp.sectors()`, `docks()`, `find_item(res)`: world lookups in pure Lua.
 - `loader`: `status()`, `updates()`, `on_update(fn)`.
 - `native` (`MSCoreNative_*`): the DLL functions the Lua wrappers call.
-- C exports for native mods: `MSCore_api()` returns 16 (some natives, such as the station block ones, are Lua only), plus `MSCore_*` functions (`add_input`, `warp_send`, `sectors`, `find_item`, ...). Structs `MsFilterRow` and `MsSector` are in `cpp\MSCore\msc_api.hpp`.
+- C exports for native mods: `MSCore_api()` returns 33 (some natives, such as the station block ones, are Lua only), plus `MSCore_*` functions (`add_input`, `warp_send`, `sectors`, `find_item`, ...). Structs `MsFilterRow` and `MsSector` are in `cpp\MSCore\msc_api.hpp`.
 - `hacks`: registry of every workaround, with the build it was verified on.
 
 ## Mod updates
