@@ -180,5 +180,5 @@ Read the MSFleet repository docs before you rely on them.
 ## Related
 
 - [API index](/mod-authors/api-index.md)
-- [Native C API](/mod-authors/native-api.md) (`MSCore_api` 33, inventory ids API 33)
+- [Native C API](/mod-authors/native-api.md) (`MSCore_api` 34, inventory ids API 33, rock count API 34)
 - [Changelog](/changelog.md)

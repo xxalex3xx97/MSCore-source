@@ -1793,7 +1793,7 @@ extern "C"
     // C API for other native mods (MiningBenchMod). Each call returns 1 on success, 0 on failure; err gets the reason (errlen wide chars).
     // Native ABI counter, separate from the Lua API (MSCore.api in mscore.lua, now 3).
     // MSCore_api: 3 = scan and chunk hold (mining refuses to load below 3 when it needs them); 4 = factory exports below; 5 = add_block, pending, read_block_class (Lua only); 6 = read_docks and the block id column of read_station (Lua only); 7 = MSCore_chunk_hold2 (chunk radius); 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = MSCore_ship_flight, MSCore_ship_set_throttle, MSCore_ship_zero, MSCore_ship_console, MSCore_actor_loc (10 also has MSCore_world_paused); 11 = MSCore_ship_repair, MSCore_ship_repair_need; 12 = station names export (MSCore_stations); 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service). set_dock_filter is a Lua native only (no C export, number unchanged). 17-29: see the list on MSCore_api below.
-    MSCORE_API int MSCore_api() { try { return mscl::kNativeApi; } catch (...) { module_disable(STR("misc"), STR("MSCore_api exception")); return 0; } }   // 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = flight exports; 11 = repair exports; 12 = station names export; 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service); 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range (stub); combat module is on unless Mods\MSCore\combat_off.txt exists; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy (combat module); 21 = MSCore_ship_threat (threat module, on unless Mods\MSCore\threat_off.txt exists); 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick (strafe module, on unless Mods\MSCore\strafe_off.txt exists); 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion (combat module); 25 = MSCore_ship_guns, MSCore_sim_rate (ballistics module, on unless Mods\MSCore\ballistics_off.txt exists); 26 = MSCore_enemy_stations (estations module, on unless Mods\MSCore\estations_off.txt exists); 27 = MSCore_floaters (floaters module, on unless Mods\MSCore\floaters_off.txt exists); 28 = MSCore_chunk_stats (chunk hold counters); 29 = MSCore_station_zones (stshield module, on unless Mods\MSCore\stshield_off.txt exists); 30 = MSCore_dock_listed; 31 = MSCore_heal_ship_dock (ghostdock module, on unless Mods\MSCore\ship_ghost_dock_off.txt exists); 32 = MSCore_jump_cancel (jumpcancel module, on unless config.json modules.jump_cancel=false); 33 = MSCore_ship_inv_ids, MSCore_inv_slots (invxfer module, read-only, on)
+    MSCORE_API int MSCore_api() { try { return mscl::kNativeApi; } catch (...) { module_disable(STR("misc"), STR("MSCore_api exception")); return 0; } }   // 8 = MSCore_class, MSCore_scan_rocks; 9 = MSCore_ship_shields; 10 = flight exports; 11 = repair exports; 12 = station names export; 13 = fleet exports (MSCore_fleet_tags, MSCore_fleet_ships; Lua natives fleets_read, fleet_cmd, fleets_probe); 14 = MSCore_ship_hull; 15 = MSCore_ship_mining_caps, MSCore_presence_step; 16 = MSCore_rockreg_* (rock registry service); 17 = MSCore_ship_caps; 18 = MSCore_enemies_near, MSCore_ship_fire, MSCore_ship_weapon_range (stub); combat module is on unless Mods\MSCore\combat_off.txt exists; 19 = MSCore_dock_kind; 20 = MSCore_spawn_practice_enemy (combat module); 21 = MSCore_ship_threat (threat module, on unless Mods\MSCore\threat_off.txt exists); 22 = MSCore_ship_strafe, MSCore_ship_strafe_zero, MSCore_strafe_tick (strafe module, on unless Mods\MSCore\strafe_off.txt exists); 23 = MSCore_enemy_velocity, MSCore_enemy_aim; 24 = MSCore_enemy_motion (combat module); 25 = MSCore_ship_guns, MSCore_sim_rate (ballistics module, on unless Mods\MSCore\ballistics_off.txt exists); 26 = MSCore_enemy_stations (estations module, on unless Mods\MSCore\estations_off.txt exists); 27 = MSCore_floaters (floaters module, on unless Mods\MSCore\floaters_off.txt exists); 28 = MSCore_chunk_stats (chunk hold counters); 29 = MSCore_station_zones (stshield module, on unless Mods\MSCore\stshield_off.txt exists); 30 = MSCore_dock_listed; 31 = MSCore_heal_ship_dock (ghostdock module, on unless Mods\MSCore\ship_ghost_dock_off.txt exists); 32 = MSCore_jump_cancel (jumpcancel module, on unless config.json modules.jump_cancel=false); 33 = MSCore_ship_inv_ids, MSCore_inv_slots (invxfer module, read-only, on); 34 = MSCore_rockreg_count (exact rock count, rockreg module)
 
     MSCORE_API int MSCore_add_input(int receiver, void* cmd, wchar_t* err, int errlen)
     {
@@ -2479,6 +2479,25 @@ extern "C"
                 if (dist_out) dist_out[k] = rows[k].first;
             }
             return static_cast<int>(rows.size());
+        });
+    }
+
+    // exact count (API 34) of alive rocks of system sys within max_m (m) of p (absolute frame, as nearest_n). item = Item UObject (only that ore; an item no rock
+    // holds counts 0) or NULL (any ore). No cap. Returns the count, -1 bad args (p not finite, max_m not > 0), -2 module off or faulted, -1 on exception.
+    MSCORE_API int MSCore_rockreg_count(int sys, void* item, const double p[3], double max_m)
+    {
+        return rr_run([&] {
+            double mm = 0.0;
+            if (!p || !rr_ok3(p) || !rr_len(max_m, mm) || !(mm > 0.0)) return -1;
+            const RrState& s = rr_st();
+            int16_t want = -1;
+            if (item)
+            {
+                const int k = rr_ore_idx(s, static_cast<UObject*>(item));
+                if (k < 0) return 0;
+                want = static_cast<int16_t>(k);
+            }
+            return static_cast<int>(s.tab.count_within(sys, p, mm, want));
         });
     }
 

@@ -7,7 +7,7 @@ title: "Native C API"
 The native part is `MSCore.dll`, installed as `ue4ss\Mods\MSCore\dlls\main.dll`.
 It exports C functions (`MSCore_*`) that other native mods (C++ UE4SS mods) call with `GetProcAddress`.
 
-- **Current native API level: 33.** `MSCore_api()` returns `33`.
+- **Current native API level: 34.** `MSCore_api()` returns `34`.
 - This counter is separate from the Lua API version (3).
 - Check `MSCore_api()` before you use an export that a later level added.
 
@@ -45,6 +45,7 @@ Each level adds exports. A mod that needs an export checks the level first, for 
 | 31 | `MSCore_heal_ship_dock` | API 31 section |
 | 32 | `MSCore_jump_cancel` | API 32 section |
 | 33 | `MSCore_ship_inv_ids`, `MSCore_inv_slots` | API 33 section |
+| 34 | `MSCore_rockreg_count` | API 34 section |
 
 The base exports in the [Exports](#exports) table (`MSCore_api`, `MSCore_add_input`, and the rest of the first group) have no level stated.
 
@@ -106,7 +107,7 @@ Every export, in the order of the groups below. Args are listed without the func
 
 | Export | Since | Args | Returns | What it does | Status |
 |---|---|---|---|---|---|
-| `MSCore_api` | base | `void` | `int` (`33`) | Native API version. Check it first. | Not verified in game |
+| `MSCore_api` | base | `void` | `int` (`34`) | Native API version. Check it first. | Not verified in game |
 | `MSCore_add_input` | base | `int receiver, void* cmd, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sends `DMSPlayerController.AddInputCommand`. `receiver` = ship id. `cmd` = live input command UObject. Does not apply the ShipMovementInputCommand type id fix that `cmd.send` applies. | In game (MiningBench) |
 | `MSCore_view_send` | base | `int cid, long long yaw_raw, long long pitch_raw, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sets the view offset. `cid` = PilotConsole ID. `yaw_raw` and `pitch_raw` are raw values, 65536 per degree. | In game (MiningBench) |
 | `MSCore_throttle` | base | `int sid, int delta, wchar_t* err, int errlen` | `int` (1 ok, 0 fail) | Sends one ShipMovementInputCommand with `DeltaThrottle = delta`. `sid` = ship id. | In game (MiningBench) |
@@ -690,6 +691,16 @@ Returns:
 - `MSCore_inv_slots` `buf` gets lines `slot\titem\tqty\n` (slot 0-based), wide chars, NUL-terminated. It lists the non-empty slots of one live Inventory.
 - Moves use `MSCore_inv_move_to` (API 4 section, receiver = player object id). API 33 adds no write export.
 - The game's TRANSFER action (`2`) moves a whole slot and has no amount field. An exact amount needs the TAKE / PLACE_SINGLE sequence (untested).
+
+## API 34: exact rock count (rockreg module, same kill switch as API 16)
+
+| Export | Since | Args | Returns | Notes |
+|---|---|---|---|---|
+| `MSCore_rockreg_count` | 34 | `int sys, void* item, const double p[3], double max_m` | `int`: exact count of alive rocks, `-1` bad args (`p` NULL or not finite, `max_m` not > 0) or exception, `-2` module off or faulted | Counts every alive registry rock of `sys` whose centre is within `max_m` metres of `p` (absolute frame, as `MSCore_rockreg_nearest_n`). No 64 cap, no result rows. Not yet run in game. |
+
+- `item` = Item `UObject*`: only rocks holding that ore count (matched by display name). An item no rock holds returns `0`. `item = NULL` counts any ore.
+- `max_m` is a sphere radius; a rock whose centre is exactly `max_m` away counts.
+- A table that is not seeded yet holds no rocks, so the count is `0` (not `-2`), as with `MSCore_rockreg_nearest_n`.
 
 ## Error convention
 

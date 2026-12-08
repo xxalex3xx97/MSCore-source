@@ -4,7 +4,7 @@ title: "API index"
 
 # API index
 
-Every public name a mod can call, with the page that describes it. Names come from the source in `Mods\MSCore\Scripts\` (Lua) and `cpp\MSCore\` (native). Versions: MSCore 0.10.0, Lua API 3, native API 33.
+Every public name a mod can call, with the page that describes it. Names come from the source in `Mods\MSCore\Scripts\` (Lua) and `cpp\MSCore\` (native). Versions: MSCore 0.10.0, Lua API 3, native API 34.
 
 Pages marked **(dev)** are developer diagnostics, not for normal play: see [Developer tools](/mod-authors/developer-tools.md).
 
@@ -107,7 +107,7 @@ Not every `wbp` name has its own row on the UI page. The list above is the sourc
 
 ## Native exports
 
-The native API is `MSCore_api()` = `33`. Each export is listed with the API level that added it. Full signatures, returns and status are in [Native C API](/mod-authors/native-api.md).
+The native API is `MSCore_api()` = `34`. Each export is listed with the API level that added it. Full signatures, returns and status are in [Native C API](/mod-authors/native-api.md).
 
 | API | Exports |
 |---|---|
@@ -141,6 +141,7 @@ The native API is `MSCore_api()` = `33`. Each export is listed with the API leve
 | 31 | `MSCore_heal_ship_dock` |
 | 32 | `MSCore_jump_cancel` |
 | 33 | `MSCore_ship_inv_ids`, `MSCore_inv_slots` |
+| 34 | `MSCore_rockreg_count` |
 
 The API 20 to 24 exports and `MSCore_world_paused` have their own section, "API 10 to 24", in the native page.
 
